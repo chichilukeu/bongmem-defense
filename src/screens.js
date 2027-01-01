@@ -36,7 +36,7 @@ const fp = (id, w, h, z, c = '') => `<span class="pf ${c}">${bgd(id, z)}${face3(
 const fo = id => `<span>${foe(id)}${MOBS[id].fly ? hit('sky', 'wg') : ''}</span>`;
 /** 나무 게시판 창 */
 /** 첫 화면과 메인 화면 왼쪽 아래에 적는 판 번호. 새 판을 낼 때 여기만 고친다 */
-const VER = '<i class="ver">v1.1.0</i>';
+const VER = '<i class="ver">v1.1.1</i>';
 const win = (c, h, x) => `<div class="${c}" data-w="">${x ? `<button class="bt r xx" data-a="back">${ico('x')}</button>` : ''}${h}</div>`;
 /** 사거리 칸 그림: 하얀 칸이 봉멤이 서는 자리. 맵 전체를 보는 봉멤은 칸을 다 그리면 혼자 빽빽해지므로, 같은 크기의 칸이 가장자리로 갈수록 흐려지며 끝없이 이어지는 모양으로 그리고 아래에 '맵 전체'라고 적는다 */
 const FAR = [1, 1, .7, .32, .12];
