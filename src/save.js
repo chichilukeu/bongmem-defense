@@ -1,4 +1,4 @@
-// 이어하기: 저장한 팀(decks), 깬 스테이지, 별(star: 조건 셋을 비트로), 무한 모드 기록, 팀, 재화(gold 고봉밥, candy 코어(예전 별사탕, 저장 이름은 그대로)), 성장, 봉멤마다의 랭크(rank), 전투에서 만난 적(met: '이름.0' 기본, .1 정예, .2 우두머리. 아직 없으면 screens.js 의 recall 이 채운다), 무한 모드의 창살이 깨지는 장면을 보았나(unl), 설정, 프로필(pf: 봉멤 하나), 계정(me: n 이름, c 코드, v 온라인 저장 번호, q 아직 안 올린 무한 기록, redo 이름을 다시 정해야 하는 까닭). 이 컴퓨터의 브라우저에 저장하고, 연결돼 있으면 cloud.js 가 온라인에도 올린다. 봉멤 서른한 명은 처음부터 모두 함께한다.
+// 이어하기: 저장한 팀(decks), 깬 스테이지, 별(star: 조건 셋을 비트로), 무한 모드 기록, 팀, 재화(gold 고봉밥, candy 코어(예전 별사탕, 저장 이름은 그대로)), 성장, 봉멤마다의 랭크(rank), 전투에서 만난 적(met: '이름.0' 기본, .1 정예, .2 우두머리. 아직 없으면 screens.js 의 recall 이 채운다), 무한 모드의 창살이 깨지는 장면을 보았나(unl), 설정, 프로필(pf: 봉멤 하나), 계정(me: n 이름, c 코드, v 온라인 저장 번호, q 아직 안 올린 무한 기록, redo 이름을 다시 정해야 하는 까닭), 이름 선물을 받았나(gift). 이 컴퓨터의 브라우저에 저장하고, 연결돼 있으면 cloud.js 가 온라인에도 올린다. 봉멤 서른한 명은 처음부터 모두 함께한다.
 import { UNIT } from './units.js';
 import { STAGES } from './field.js';
 const KEY = 'bongmem-defense-1';
@@ -53,6 +53,8 @@ export const reward = (i, h, first) => (110 + i * 22 + (i % 3 === 2 ? 80 : 0)) *
 const REAL = ['clear', 'star', 'best', 'gold', 'candy', 'grow', 'rank', 'team', 'pos', 'met'];
 export const devOn = (on, back) => { const V = Save.dev ||= { ...DEV }; if (on) { V.real = structuredClone(Object.fromEntries(REAL.map(k => [k, Save[k]]))); } else { if (back && V.real) for (const k of REAL) { if (V.real[k] === undefined) delete Save[k]; else Save[k] = V.real[k]; } delete V.real; } V.on = on ? 1 : 0; store(); };
 /** 처음부터 다시: 설정과 계정만 남기고 모두 지운다 */
-export const wipe = () => { delete Save.dev; adopt({}); store(); };
+export const wipe = () => { const { gift } = Save; delete Save.dev; adopt({}); if (gift) Save.gift = gift; store(); };
+/** 이름이 딱 "고봉"인 사람의 선물: 고봉밥 6000, 코어 90, 1~5막의 보통과 어려움을 모두 별 셋으로. 계정마다 한 번만 준다. 기록을 지우면 다시 주지 않는다. 도감의 만난 적은 비워 두면 깬 스테이지를 보고 다시 채워진다 */
+export const treat = () => { if (Save.gift || Save.dev?.on || Save.me?.n !== '고봉') return 0; Save.gift = 1; Save.gold += 6000; Save.candy += 90; for (let i = 0; i < STAGES; i++) for (const h of 'nh') { Save.clear[i + h] = 1; Save.star[i + h] = 7; } delete Save.met; return 1; };
 /** 기록을 통째로 바꾼다. 설정과 계정은 그대로 둔다 */
 export const adopt = j => { const { set, me, dev } = Save; for (const k in Save) delete Save[k]; Object.assign(Save, structuredClone(D), structuredClone(j), { set }, me && { me }, dev && { dev }); Save.team = [...new Set(Save.team)].filter(id => UNIT[id]).slice(0, TEAM); };

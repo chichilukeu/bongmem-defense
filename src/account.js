@@ -3,8 +3,8 @@ import { Save, FACES, face } from './save.js';
 import { join, find, take, linked } from './cloud.js';
 import { MEM } from './members.js';
 import { ico, pen, bgd, faceIn } from './uikit.js';
-/** 이름: 한글, 영어, 숫자 2~8글자. 규칙은 수퍼베이스의 bd_join 과 같다 */
-const OK = /^[가-힣a-zA-Z0-9]{2,8}$/, LEN = 8, CODE = 6, clean = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE);
+/** 이름: 한글(초성만 적어도 된다), 영어, 숫자 2~8글자. 규칙은 수퍼베이스의 bd_join 과 같다 */
+const OK = /^[가-힣ㄱ-ㅎa-zA-Z0-9]{2,8}$/, LEN = 8, CODE = 6, clean = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE);
 const SAY = { len: '2~8글자로 적어 주세요.', chr: '한글, 영어, 숫자만 쓸 수 있어요.', bad: '쓸 수 없는 이름이에요.', taken: '이미 있는 이름이에요.', none: '없는 코드예요. 다시 확인해 주세요.', slow: '너무 여러 번 눌렀어요. 조금 뒤에 다시 해 주세요.', off: '지금은 연결할 수 없어요.', redo: { taken: '그 이름은 다른 사람이 먼저 쓰고 있어요.', bad: '그 이름은 쓸 수 없어요.', none: '이름을 다시 정해 주세요.' } };
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /** 글자를 적는 창의 공통 부분. 한글을 짜 맞추는 중에는 건드리지 않고, 엔터는 다 짜 맞춘 다음에 듣는다 */

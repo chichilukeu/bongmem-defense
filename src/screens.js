@@ -34,6 +34,8 @@ const fp = (id, w, h, z, c = '') => `<span class="pf ${c}">${bgd(id, z)}${face3(
 /** 적 얼굴. 나는 적에는 날개가 붙는다 */
 const fo = id => `<span>${foe(id)}${MOBS[id].fly ? hit('sky', 'wg') : ''}</span>`;
 /** 나무 게시판 창 */
+/** 첫 화면과 메인 화면 왼쪽 아래에 적는 판 번호. 새 판을 낼 때 여기만 고친다 */
+const VER = '<i class="ver">v1.1.0</i>';
 const win = (c, h, x) => `<div class="${c}" data-w="">${x ? `<button class="bt r xx" data-a="back">${ico('x')}</button>` : ''}${h}</div>`;
 /** 사거리 칸 그림: 하얀 칸이 봉멤이 서는 자리. 맵 전체를 보는 봉멤은 칸을 다 그리면 혼자 빽빽해지므로, 같은 크기의 칸이 가장자리로 갈수록 흐려지며 끝없이 이어지는 모양으로 그리고 아래에 '맵 전체'라고 적는다 */
 const FAR = [1, 1, .7, .32, .12];
@@ -69,12 +71,12 @@ export class Screens {
   gear() { return `<button class="cfg thn" data-a="cfg" title="설정" aria-label="설정">${ico('gearb')}</button>`; }
   head(t) { return `<div class="hdr"><button class="bt" data-a="back">${ico('left')}</button><b>${t}</b></div>`; }
   // ---------- 제목과 메인 ----------
-  title() { this.clear(); this.open(`<canvas class="ttc"></canvas><button class="tap" data-a="enter">${logo('lgb', 1.16)}<em><b>화면을 눌러 시작</b></em></button>${this.gear()}`, { c: 'home ttl', id: 'title', keys: () => this.app.act('enter') }); new Battle(this.top.e.querySelector('.ttc')); setTimeout(warm, 1200); }
+  title() { this.clear(); this.open(`<canvas class="ttc"></canvas><button class="tap" data-a="enter">${logo('lgb', 1.16)}<em><b>화면을 눌러 시작</b></em></button>${this.gear()}${VER}`, { c: 'home ttl', id: 'title', keys: () => this.app.act('enter') }); new Battle(this.top.e.querySelector('.ttc')); setTimeout(warm, 1200); }
   lobby() {
     this.clear(); const s = this.open('', { c: 'home lob', id: 'home' }); s.draw = () => {
       const [no, nm, m] = sname(upNext()), us = seats().map((id, i) => { const [x, y] = SPOT(i); return `<button class="lu ${DEEP[i] < 50 ? 'fr' : ''}" data-a="team${id ? ':' + id : ''}" data-i="${i}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u))"><span class="tnm">${id ? MEM[id].s : '빈 자리'}</span></button>`; }).join(''), tl = (a, p, b) => `<button class="tl" data-a="${a}"><img draggable="false" src="assets/ui/${p}.png"><b>${b}</b></button>`; s.e.innerHTML = `${logo('lgs')}${this.gold()}${this.gear()}${us}<button class="pan lub" data-a="team" data-i="${TEAM}" style="left:calc(${MID - 55}*var(--u))"><b>팀 편성</b></button>
   <div class="tls">${tl('dex', 'book', '도감')}${tl('grow', 'grow', '성장')}</div>
-  <button class="go" data-a="mode"><span class="pf">${map(m)}</span><span class="tag gnx"><small>다음</small>${no} ${nm}</span><span class="bt y gob"><b>출발</b></span></button>`;
+  <button class="go" data-a="mode"><span class="pf">${map(m)}</span><span class="tag gnx"><small>다음</small>${no} ${nm}</span><span class="bt y gob"><b>출발</b></span></button>${VER}`;
     }; s.draw(); s.keys = k => { if (k === 'enter' || k === ' ') this.app.act('mode'); };
   }
   // ---------- 모드 고르기 ----------
@@ -234,7 +236,8 @@ export class Screens {
   cfg(tab = 'snd') {
     let see = 0, cp = 0; const s = this.open('', { c: 'dim', id: 'cfg', off: store }), T = Save.set, sl = (k, n, i) => `<label class="sl"><span>${n}</span>${ico(i)}<input type="range" min="0" max="1" step=".05" value="${T[k]}" data-v="${k}" style="--q:${T[k] * 100}%"><b data-n="${k}">${round(T[k] * 100)}</b></label>`, sw = (k, n, d) => `<button class="sw ${(k === 'full' ? full() : T[k]) ? 'on' : ''}" data-a="${k === 'full' ? 'full' : `set:${k}`}"><span><b>${n}</b><small>${d}</small></span><i></i></button>`, seg = (k, n, d, L) => `<div class="sw seg"><span><b>${n}</b><small>${d}</small></span><span>${L.map(([v, t]) => `<button class="${T[k] === v ? 'on' : ''}" data-a="set:${k}:${v}">${t}</button>`).join('')}</span></div>`;
     const P = { snd: () => sl('all', '전체', 'sound') + sl('bgm', '배경음', 'music') + sl('sfx', '전투 효과음', 'fist') + sl('ui', '버튼 소리', 'hand') + sw('blur', '다른 창을 볼 때 소리 끄기', '게임 창을 벗어나면 조용해진다'), view: () => sw('full', '전체 화면', 'F11로도 바꿀 수 있어요') + seg('gfx', '그래픽', { 3: '끊기면 한 단계씩 낮춰 주세요', 1: '빛 번짐과 긴 그림자를 뺐어요', 0: '빛과 떠다니는 것도 뺐어요' }[T.gfx], [[3, '높음'], [1, '중간'], [0, '낮음']]) + seg('shake', '화면 흔들림', '크게 맞았을 때 흔들리는 정도', [[0, '없음'], [.5, '약하게'], [1, '보통']]) + seg('num', '피해 숫자', '적의 머리 위에 뜨는 숫자', [[0, '숨김'], [1, '치명타만'], [2, '모두']]) + sw('flash', '번쩍임', '눈이 피곤하면 꺼 주세요') + `<div class="sw seg pick"><span><b>카드 판</b><small>전투에서 카드 뒤에 깔리는 판</small></span><span>${['금테', '나무'].map((n, v) => `<button class="ts${v} ${T.tray === v ? 'on' : ''}" data-a="set:tray:${v}"><b class="ol">${n}</b></button>`).join('')}</span></div>`, ease: () => meBox(see, cp, this.app.S) + sw('auto', '웨이브 자동으로 넘기기', '적을 다 잡으면 바로 다음 웨이브') + sw('slow', '놓을 때 느려지기', '봉멤을 들고 있는 동안 시간이 천천히') + sw('ap', '자동 일시정지', '게임 창을 벗어나면 일시정지한다') + sw('sure', '되팔기 전에 묻기', '실수로 팔지 않게 한 번 더') + `<div class="cfb"><button class="bt" data-a="dflt">설정 처음으로</button>${this.app.S ? '' : '<button class="bt r" data-a="wipe">기록 모두 지우기</button>'}</div>` };
-    s.draw = () => { tray(); s.e.innerHTML = win('cfb2', `<b class="ctt">설정</b><div class="ctb">${[['snd', '소리', 'sound'], ['view', '화면', 'star'], ['ease', '편의', 'gear']].map(([k, n, i]) => `<button class="bt ${tab === k ? 'y' : ''}" data-a="tab:${k}">${ico(i)}${n}</button>`).join('')}</div><div class="cbd ${tab}">${P[tab]()}</div>`, 1); }; s.draw(); s.tab = t => { tab = t; see = 0; s.draw(); };
+    // 창은 한 번만 만들고 그 뒤로는 안쪽만 바꾼다. 통째로 다시 만들면 창이 열리는 움직임이 또 나온다
+    s.draw = () => { tray(); const L = s.e.querySelectorAll('.ctb>.bt'), c = s.e.querySelector('.cbd'); if (c) { for (const e of L) e.classList.toggle('y', e.dataset.a === 'tab:' + tab); c.className = 'cbd ' + tab; c.innerHTML = P[tab](); return; } s.e.innerHTML = win('cfb2', `<b class="ctt">설정</b><div class="ctb">${[['snd', '소리', 'sound'], ['view', '화면', 'star'], ['ease', '편의', 'gear']].map(([k, n, i]) => `<button class="bt ${tab === k ? 'y' : ''}" data-a="tab:${k}">${ico(i)}${n}</button>`).join('')}</div><div class="cbd ${tab}">${P[tab]()}</div>`, 1); }; s.draw(); s.tab = t => { tab = t; see = 0; s.draw(); };
     // 계정: 코드를 보이기 전에 한 번 묻는다. 복사는 가린 채로도 된다
     s.see = () => { if (see) { see = 0; s.draw(); } else this.ask('계정 코드 보기', '귀하의 계정 코드가 노출됩니다. 정말 켜시겠습니까?', '켜기', () => { see = 1; s.draw(); }); };
     s.copy = async () => { const ok = await copy(Save.me.c); this.app.snd(ok ? 'ok' : 'deny', .6); if (!ok) return; cp = 1; s.draw(); setTimeout(() => { cp = 0; if (this.top === s) s.draw(); }, 1600); };
