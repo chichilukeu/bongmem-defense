@@ -38,7 +38,7 @@ import { setU, skins, fit } from './uikit.js';
 import { give as giveShard, red } from './demon.js';
 import { bigMoon } from './demonui.js';
 import { nameWin } from './account.js';
-import { ran } from './cloud.js';
+import { ran, linked } from './cloud.js';
 /** 그 판의 노래: 마계는 막마다 따로 있다 */
 const tune = o => { const A = ACTS.find(a => o.map && a.maps.includes(o.map)) || ACTS[o.map ? 0 : stageOf(o.stage ?? 0)[0]]; return o.hell ? A.dark : A.song; };
 const { min, max, floor, abs, PI, round } = Math, $ = id => document.getElementById(id);
@@ -131,18 +131,18 @@ class App {
   }
 }
 const nap = s => new Promise(r => setTimeout(r, s * 1000));
-/** 여는 장면: 까만 화면에 미완성 안내가 2초 넘게 보인다. 글자를 누르면 글자가 천천히 꺼지고, 잠깐 까맣다가 제목 화면이 0.4초 만에 첫 노래와 함께 켜진다. 누르기 전에는 소리를 막는 브라우저에서만 눌러 달라고 한다 */
+/** 여는 장면: 누구나 여는 사이트에서는 까만 화면에 미완성 안내가 2초 넘게 보인다. 글자를 누르면 글자가 천천히 꺼지고, 잠깐 까맣다가 제목 화면이 0.4초 만에 첫 노래와 함께 켜진다. 누르기 전에는 소리를 막는 브라우저에서만 눌러 달라고 한다 */
 async function opening(e, au, song) {
   let hit = 0; const key = v => { v.stopImmediatePropagation(); if (hit) hit(); }; addEventListener('keydown', key, true); /* 까만 동안 누른 키가 제목의 시작까지 누르지 않게 */
   await calm(); if (!song.run && await au.shut()) {
-    e.insertAdjacentHTML('beforeend', '<b>화면을 눌러 주세요</b>'); await new Promise(r => { hit = () => { au.shut(); r(); }; addEventListener('pointerup', () => hit && hit(), { once: true }); }); hit = 0;
+    if (!e.t0) e.innerHTML = ''; e.insertAdjacentHTML('beforeend', '<b>화면을 눌러 주세요</b>'); await new Promise(r => { hit = () => { au.shut(); r(); }; addEventListener('pointerup', () => hit && hit(), { once: true }); }); hit = 0;
     for (const b of e.children) { b.style.opacity = getComputedStyle(b).opacity; b.style.animation = 'none'; b.offsetWidth; b.style.transition = 'opacity 1.2s ease-in-out'; b.style.opacity = 0; } await Promise.all([nap(1.4), Promise.race([au.song1, nap(6)])]);
   }
-  if (!song.run) song.go(); await Promise.race([song.p, nap(5)]); await nap(max(0, 2.2 - (performance.now() - e.t0) / 1000));
+  if (!song.run) song.go(); await Promise.race([song.p, nap(5)]); if (e.t0) await nap(max(0, 2.2 - (performance.now() - e.t0) / 1000));
   e.classList.add('out'); /* 다 켜질 때까지 남아 있어 그 사이의 클릭이 제목까지 새지 않는다 */ setTimeout(() => { e.remove(); removeEventListener('keydown', key, true); }, 420); setTimeout(() => au.prep('title'), 3500);
 }
 async function boot() {
-  const bar = $('load'), au = new Audio(Save.set), song = { go: () => song.run = song.p = au.song1.then(async () => { await au.rise('first', 1); }) }; au.ready('first'); song.p = au.shut().then(x => { if (!x) return song.go(); }); await Promise.all([document.fonts.load('10px Gal', '봉'), document.fonts.load('10px Sec', '봉')]); bar.innerHTML = '<p>아직 미완성 작품입니다.</p>'; bar.t0 = performance.now(); const A = await bake(() => { }); fitVP(); setU(); skins(); setMap('gate2'); const g = new Gfx($('cv'), A), v = new View(g, Save.set); new MutationObserver(L => { const h = app.hud.el; /* 전투 표시에는 크기를 잴 판이 없다. 돈 숫자가 바뀔 때마다 재지 않는다 */ if (!h || !L.every(r => h.contains(r.target))) fit($('ui')); }).observe($('ui'), { childList: true, subtree: true }); const app = new App(g, v, au); opening(bar, au, song); addEventListener('resize', () => { fitVP(); g.resize(); setU(); fit($('ui')); for (const s of app.sc.st) s.resize?.(); });
+  const bar = $('load'), au = new Audio(Save.set), song = { go: () => song.run = song.p = au.song1.then(async () => { await au.rise('first', 1); }) }; au.ready('first'); song.p = au.shut().then(x => { if (!x) return song.go(); }); await Promise.all([document.fonts.load('10px Gal', '봉'), document.fonts.load('10px Sec', '봉')]); if (linked()) { bar.innerHTML = '<p>아직 미완성 작품입니다.</p>'; bar.t0 = performance.now(); } const A = await bake(() => { }); fitVP(); setU(); skins(); setMap('gate2'); const g = new Gfx($('cv'), A), v = new View(g, Save.set); new MutationObserver(L => { const h = app.hud.el; /* 전투 표시에는 크기를 잴 판이 없다. 돈 숫자가 바뀔 때마다 재지 않는다 */ if (!h || !L.every(r => h.contains(r.target))) fit($('ui')); }).observe($('ui'), { childList: true, subtree: true }); const app = new App(g, v, au); opening(bar, au, song); addEventListener('resize', () => { fitVP(); g.resize(); setU(); fit($('ui')); for (const s of app.sc.st) s.resize?.(); });
   /* 게임은 1초에 60번 움직인다. 모니터가 그보다 자주 그려도(144Hz 등) 60번만 그려 헛일을 줄이고, 60Hz 에서는 한 장에 꼭 한 걸음씩 가게 맞춘다(시각이 조금씩 흔들려 0걸음·2걸음이 섞이면 뚝뚝 끊겨 보인다) */
   const T = 1000 / 60; let last = 0, due = 0; const loop = n => { requestAnimationFrame(loop); if (n < due - 2) return; const r = (n - last) / T; let k = round(r); if (k > 0 && abs(r - k) < .02) due = n + T; else { k = floor((n - due + 2) / T) + 1; due += k * T; } last = n; if (!globalThis.G.stop) app.frame(min(.05, k / 60), n / 1000); }; globalThis.G = { g, v, app, frame: (d, t) => app.frame(d, t), stop: 0, save: Save, set t(x) { app.dr.t = x; } }; requestAnimationFrame(loop);
 }

@@ -36,7 +36,9 @@ export const opened = i => !!Save.dev?.on || i === 0 || cleared(i - 1);
 /** 마계는 그 스테이지의 어려움을 깨면 열린다 */
 export const hellOpen = i => !!Save.dev?.on || !!Save.clear[`${i}h`];
 /** 내 프로필로 고른 봉멤. 아직 안 골랐으면 팀의 첫 봉멤 */
-export const face = () => [Save.pf, ...Save.team].find(id => UNIT[id]) || BASE[0];
+/** 프로필로 고를 수 있는 얼굴: 고봉과 봉멤 서른한 명 */
+export const FACES = ['gobong', ...Object.keys(UNIT)];
+export const face = () => [Save.pf, ...Save.team].find(id => FACES.includes(id)) || BASE[0];
 /** 봉멤의 랭크(1~5) */
 export const rank = id => Math.min(5, Save.rank[id] || 1);
 /** 다음에 할 스테이지 */
