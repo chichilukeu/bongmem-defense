@@ -7,8 +7,8 @@ const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
 const round4 = (x, X, Y, w, h, c, cut = [3, 1, 1]) => { x.fillStyle = c; for (let j = 0; j < h; j++) { const n = cut[min(j, h - 1 - j)] || 0; x.fillRect(X + n, Y + j, w - n * 2, 1); } };
 /** 크림색 판 24×24, 8칸 9분할. 아래가 두꺼운 카드 한 장 */
 export function plate(body = CREAM, lo = '#dfbb8a', hi = '#ffffff', line = INK) { const [c, x] = mk(24, 24); round4(x, 0, 0, 24, 24, line); round4(x, 1, 1, 22, 22, lo, [2, 1]); round4(x, 1, 1, 22, 19, body, [2, 1]); box(x, 3, 1, 18, 1, hi); box(x, 1, 3, 1, 14, hi); box(x, 2, 2, 1, 1, hi); return c; }
-/** 단추 24×24, 8칸 9분할. 도톰한 옆면과 왼쪽 위의 반짝임 */
-export function slab(col) { const [c, x] = mk(24, 24), r = ramp(col); round4(x, 0, 0, 24, 24, INK); round4(x, 1, 1, 22, 22, mix(r[1], INK, .28), [2, 1]); round4(x, 1, 1, 22, 18, col, [2, 1]); box(x, 3, 1, 18, 1, mix(col, '#ffffff', .62)); box(x, 2, 2, 20, 2, mix(col, '#ffffff', .24)); box(x, 1, 3, 1, 13, mix(col, '#ffffff', .24)); box(x, 2, 17, 20, 2, mix(col, r[1], .6)); box(x, 3, 3, 3, 1, '#ffffff'); box(x, 3, 4, 1, 1, '#ffffff'); return c; }
+/** 단추 24×24, 8칸 9분할. 도톰한 옆면과 왼쪽 위의 반짝임. lo 옆면이 짙은 정도, d 옆면을 얇게 할 칸 수 */
+export function slab(col, lo = .28, d = 0) { const [c, x] = mk(24, 24), r = ramp(col); round4(x, 0, 0, 24, 24, INK); round4(x, 1, 1, 22, 22, mix(r[1], INK, lo), [2, 1]); round4(x, 1, 1, 22, 18 + d, col, [2, 1]); box(x, 3, 1, 18, 1, mix(col, '#ffffff', .62)); box(x, 2, 2, 20, 2, mix(col, '#ffffff', .24)); box(x, 1, 3, 1, 13 + d, mix(col, '#ffffff', .24)); box(x, 2, 17 + d, 20, 2, mix(col, r[1], .6)); box(x, 3, 3, 3, 1, '#ffffff'); box(x, 3, 4, 1, 1, '#ffffff'); return c; }
 /** 그림을 끼우는 테 24×24, 8칸 9분할(가운데는 비어 있다). 스티커처럼 크림 테를 두른다 */
 export function rim(col = CREAM, lo = '#e3c79a') { const [c, x] = mk(24, 24); round4(x, 0, 0, 24, 24, INK); round4(x, 1, 1, 22, 22, col, [2, 1]); box(x, 3, 22, 18, 1, lo); box(x, 22, 4, 1, 16, lo); round4(x, 3, 3, 18, 18, INK, [1]); x.globalCompositeOperation = 'destination-out'; round4(x, 4, 4, 16, 16, '#000', [1]); return c; }
 /** 그림과 이름을 함께 담는 종이 24×24, 8칸 9분할. 도감의 칸. 테 두께와 귀 모양은 rim 과 같다 */
