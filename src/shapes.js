@@ -1,0 +1,23 @@
+// 사거리 모양. 게임(units.js)과 온라인 캐릭터 표가 같은 글을 쓴다. 여기를 고치면 표 안의 같은 글도 함께 고친다
+/** 사거리 모양. t 는 정해진 모양인가(숫자를 안 쓴다), a 는 바라보는 쪽이 있는가. f(x,y,n) 는 오른쪽을 볼 때 그 칸이 닿는가 */
+const ax = Math.abs, mx = Math.max, hypot = Math.hypot, has = (L, x, y) => L.some(p => p[0] === x && p[1] === y);
+/** 소라 껍데기: 봉멤 옆에서 시작해 바깥으로 돌돌 말려 나가는 칸. 순서대로 속삭임이 흘러간다 */
+const SHELL = [[0, -1], [1, -1], [2, 0], [2, 1], [1, 2], [0, 2], [-1, 2], [-2, 1], [-2, 0], [-2, -1], [-2, -2], [-1, -3], [0, -3], [1, -3], [2, -3], [3, -2], [4, -1], [4, 0], [4, 1], [4, 2], [4, 3], [3, 3]];
+export const SHAPES = {
+  /* '직접 그리기 1,0 2,0' 처럼 칸을 하나씩 적는다. 앞에 '방향' 을 적으면 바라보는 쪽으로 돌아간다 */
+  '직접 그리기': { k: 'x', f: (x, y, L) => has(L, x, y) },
+  '맵 전체': { k: 'm', f: () => 1 }, '한 줄': { k: 'l', a: 1, f: (x, y, n) => !y && x >= 0 && x <= n }, '세 줄': { k: 'b', a: 1, f: (x, y, n) => ax(y) < 2 && x >= 0 && x <= n },
+  '굵은 십자': { k: 'x', f: (x, y, n) => ax(x) <= n && ax(y) < 2 || ax(y) <= n && ax(x) < 2 }, 십자: { k: 'x', f: (x, y, n) => (!x || !y) && ax(x + y) <= n }, 별: { k: 'x', f: (x, y, n) => (!x || !y || ax(x) === ax(y)) && mx(ax(x), ax(y)) <= n }, 네모: { k: 'x', f: (x, y, n) => mx(ax(x), ax(y)) <= n }, 마름모: { k: 'x', f: (x, y, n) => ax(x) + ax(y) <= n },
+  고리: { k: 'x', f: (x, y, n) => { const d = hypot(x, y); return d <= n + .01 && d > n - 2; } }, 바둑판: { k: 'x', f: (x, y, n) => (x + y) % 2 === 0 && mx(ax(x), ax(y)) <= n }, 모래시계: { k: 'x', f: (x, y, n) => ax(y) >= ax(x) && ax(y) <= n }, 하트: { k: 'x', t: 1, f: (x, y) => [[-2, -1, 1, 2], [-3, -2, -1, 0, 1, 2, 3], [-3, -2, -1, 0, 1, 2, 3], [-2, -1, 0, 1, 2], [-1, 0, 1], [0]][y + 2]?.includes(x) }, '쥐 얼굴': { k: 'x', t: 1, f: (x, y) => { const a = ax(x); return y > -4 && y < -1 && (a === 2 || a === 3) || ax(y) < 2 && a < 3 || y === 2 && a < 2; } }, '체스 말': { k: 'x', t: 1, f: (x, y) => mx(ax(x), ax(y)) < 2 || ax(x * y) === 2 },
+  '소라 껍데기': { k: 'd', a: 1, t: 1, L: SHELL, f: (x, y) => has(SHELL, x, y) },
+  앞뒤: { k: 'd', a: 1, f: (x, y, n) => !y && ax(x) <= n }, 화살: { k: 'd', a: 1, f: (x, y, n) => x > -2 && x <= n && ax(y) <= (x > n - 3 ? n - x : 1) && (x > -1 || !!y) }, 부채: { k: 'd', a: 1, f: (x, y, n) => x >= 0 && x <= n && ax(y) <= x / 2 }, 반원: { k: 'd', a: 1, f: (x, y, n) => x >= 0 && hypot(x, y) <= n + .3 }, T자: { k: 'd', a: 1, f: (x, y, n) => x >= 0 && x <= n && (!y || x > n - 2 && ax(y) < 3) }, 저격: { k: 'd', a: 1, f: (x, y, n) => x > 1 && x <= n && ax(y) < 2 }, 돋보기: { k: 'd', a: 1, f: (x, y, n) => !y && x >= 0 && x < n || hypot(x - n, y) <= 2.3 }, 벽: { k: 'd', a: 1, f: (x, y, n) => x >= 0 && x < 3 && ax(y) <= n }, 도끼: { k: 'd', a: 1, f: (x, y, n) => ax(x) >= ax(y) && ax(x) <= n }, 둘레: { k: 'o', f: (x, y, n) => hypot(x, y) <= n + .01 },
+};
+/** 숫자를 안 쓰는 모양인가 */
+export const FIX = n => n === '맵 전체' || n === OWN || !!SHAPES[n]?.t;
+export const OWN = '직접 그리기';
+/** '별 4' → ['별', 4], '직접 그리기 1,0 2,0' → ['직접 그리기', [[1, 0], [2, 0]]] */
+export const cut = s => { s = String(s); const n = Object.keys(SHAPES).find(k => s.startsWith(k)) || '둘레'; return [n, n === OWN ? (s.match(/-?\d+,-?\d+/g) || []).map(p => p.split(',').map(Number)) : parseFloat(s.match(/[\d.]+/)?.[0] || 0)]; };
+/** 바라보는 쪽이 있는가 */
+export const aimed = s => { const [n] = cut(s); return n === OWN ? /방향/.test(s) : !!SHAPES[n].a; };
+/** 표에 그리는 작은 사거리 그림(SVG). 흰 칸이 봉멤 */
+export const mini = (s, k = 7) => { const [n, g] = cut(s); if (n === '맵 전체') return `<svg width="${k * 13}" height="${k * 7}" viewBox="0 0 13 7" shape-rendering="crispEdges"><rect width="13" height="7" fill="#ffb03a"/><rect x="6" y="3" width="1" height="1" fill="#fff"/></svg>`; const L = [[0, 0]]; for (let y = -10; y < 11; y++) for (let x = -10; x < 11; x++) if ((x || y) && SHAPES[n].f(x, y, g)) L.push([x, y]); const X = L.map(c => c[0]), Y = L.map(c => c[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0 + 1, h = Math.max(...Y) - y0 + 1; return `<svg width="${w * k}" height="${h * k}" viewBox="0 0 ${w} ${h}">${L.map(([x, y], i) => `<rect x="${x - x0 + .06}" y="${y - y0 + .06}" width=".88" height=".88" fill="${i ? '#ffb03a' : '#fff'}"/>`).join('')}</svg>`; };

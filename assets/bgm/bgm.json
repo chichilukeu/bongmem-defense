@@ -1,0 +1,77 @@
+{
+  "first": "first.mp3",
+  "title": "title.mp3",
+  "map": "",
+  "act1": {
+    "f": "act1.mp3",
+    "from": 8.55,
+    "to": 104.55
+  },
+  "act2": {
+    "f": "act2.mp3",
+    "from": 8.76052,
+    "to": 109.81315
+  },
+  "act3": {
+    "f": "act3.mp3",
+    "from": 8.6178,
+    "to": 106.24492
+  },
+  "act4": {
+    "f": "act4.mp3",
+    "from": 11.40714,
+    "to": 93.69286
+  },
+  "act5": {
+    "f": "act5.mp3",
+    "from": 9.44796,
+    "to": 107.40714
+  },
+  "boss": "",
+  "ending": "",
+  "win": {
+    "f": "win.mp3",
+    "from": 34.7619,
+    "to": 65.2381
+  },
+  "lose": {
+    "f": "lose.mp3",
+    "from": 32.8,
+    "to": 58.4
+  },
+  "dark1": {
+    "f": "dark1.mp3",
+    "h": "dark1h.mp3",
+    "from": 0.1,
+    "to": 47.31311,
+    "bar": 1.96721
+  },
+  "dark2": {
+    "f": "dark2.mp3",
+    "h": "dark2h.mp3",
+    "from": 0.1,
+    "to": 50.62633,
+    "bar": 2.10526
+  },
+  "dark3": {
+    "f": "dark3.mp3",
+    "h": "dark3h.mp3",
+    "from": 0.1,
+    "to": 53.43333,
+    "bar": 2.22222
+  },
+  "dark4": {
+    "f": "dark4.mp3",
+    "h": "dark4h.mp3",
+    "from": 0.1,
+    "to": 55.48463,
+    "bar": 2.30769
+  },
+  "dark5": {
+    "f": "dark5.mp3",
+    "h": "dark5h.mp3",
+    "from": 0.1,
+    "to": 43.73637,
+    "bar": 1.81818
+  }
+}
