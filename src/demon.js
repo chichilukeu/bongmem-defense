@@ -57,7 +57,7 @@ export const after = (S, dt) => { for (const m of S.mobs) if (!m.dead) { if (m.s
 /** 달 조각 하나를 얻는다: 그 자리에서 튀어 올라 화면 위의 표시로 날아간다 */
 export const gain = (S, X, Y, top = 40) => { S.shards = (S.shards || 0) + 1; up(S, 'shard'); const a = X < 480 ? 1 : -1; S.loot.push({ f: 'mshardb', X0: X, Y0: Y - top * .55, X: max(40, min(920, X + a * (20 + random() * 14))), Y: max(150, Y + 2), x: X, y: Y - top * .55, t: 0 }); S.snd('shard', .8); };
 /** 고른 봉멤에게 붙인다 */
-export const give = (S, u) => { if (!(S.shards > 0) || (u.moon || 0) >= K.smax) return 0; S.shards--; u.moon = (u.moon || 0) + 1; u.born = .5; S.fx('lvup', u.X, u.Y + 4); S.fx('wave2', u.X, u.Y - 4, { p: 'rose' }); S.chips('rose', u.X, u.Y - 24, u.Y, -PI / 2, 10, 190); S.light(u.X, u.Y - 16, 110, '#ff8a70', .5); S.snd('blood', .9); return 1; };
+export const give = (S, u) => { if (!(S.shards > 0) || (u.moon || 0) >= K.smax) return 0; S.shards--; u.moon = (u.moon || 0) + 1; u.born = .5; S.fx('lvup0', u.X, u.Y + 4); S.fx('wave2', u.X, u.Y - 4, { p: 'rose' }); S.chips('rose', u.X, u.Y - 24, u.Y, -PI / 2, 10, 190); S.light(u.X, u.Y - 16, 110, '#ff8a70', .5); S.snd('blood', .9); return 1; };
 /** 공격력(과 치료량): 첫 달 조각이 올린다 */
 export const might = u => u.moon > 0 ? 1 + K.sk : 1;
 /** 두 번째 달 조각: 공격 속도(비아트리체는 일벌의 공격 속도) */
