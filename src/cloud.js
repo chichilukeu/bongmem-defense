@@ -3,7 +3,7 @@
 import { Save, store, heard, adopt, treat, face, ARENA } from './save.js';
 import { MEM } from './members.js';
 import { LINK } from './link.js';
-const { max } = Math, GAP = 20000, PC = 'bongmem-pc', SKIP = ['set', 'dev', 'me', 'face'];
+const { max, min } = Math, GAP = 20000, PC = 'bongmem-pc', SKIP = ['set', 'dev', 'me', 'face'];
 export const linked = () => !!(LINK.url && LINK.key);
 const ask = async (fn, a, bye) => { const r = await fetch(`${LINK.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: LINK.key, 'content-type': 'application/json' }, body: JSON.stringify(a), keepalive: !!bye, signal: AbortSignal.timeout(9000) }); if (!r.ok) throw Error(r.status); return r.json(); };
 /** 이 브라우저의 번호. 다른 컴퓨터에서 더 나중에 저장했는지 가리는 데만 쓴다 */
@@ -30,11 +30,20 @@ async function send(bye) {
   } catch { fail = 1; } finally { busy = 0; if (more || fail) { more = 0; clearTimeout(tm); tm = setTimeout(send, fail ? 60000 : 1500); } }
 }
 /** 무한 모드 한 판이 끝났다: 맵마다 가장 좋은 기록 하나를 들고 있다가 올린다 */
-export const ran = (map, w, k) => { const at = ARENA.indexOf(map), m = Save.me; if (at < 0 || w < 1 || !m || Save.dev?.on) return; const o = (m.q ||= {})[at]; if (!o || w > o.w || w === o.w && k > o.k) m.q[at] = { w, k, f: MEM[face()].n }; keep(); push(1); };
+export const ran = (map, w, k, d = []) => { const at = ARENA.indexOf(map), m = Save.me; if (at < 0 || w < 1 || !m || Save.dev?.on) return; const o = (m.q ||= {})[at]; if (!o || w > o.w || w === o.w && k > o.k) m.q[at] = { w, k, f: MEM[face()].n, d: d.map(([id, r, p]) => [MEM[id].n, r, p]) }; keep(); push(1); };
 let B = 0, bt = 0;
 /** 다섯 맵의 순위. 30초 안에 다시 열면 받아 둔 것을 쓴다 */
 export const boards = async () => { if (!linked()) return 0; if (B && performance.now() - bt < 30000) return B; try { B = await ask('bd_board', { p_code: Save.me?.c || null }); bt = performance.now(); } catch { return 0; } return B; };
 export const held = i => B?.[i];
+/** 순위에 오른 한 사람의 선수 카드. 30초 안에 다시 누르면 받아 둔 것을 쓴다. 못 받으면 0 */
+const CD = {};
+export const look = async (at, n) => { const o = CD[at + n]; if (o && performance.now() - o.t < 30000) return o.v; try { const v = await ask('bd_card', { p_at: at, p_n: n }); if (!v?.w) return 0; CD[at + n] = { v, t: performance.now() }; return v; } catch { return 0; } };
+/** 지금 무엇을 하는지: [갈래, 스테이지나 맵, 웨이브] */
+const now = () => { const S = globalThis.G?.app.S; if (!S || S.show || globalThis.G.app.show) return ['home', 0, 0]; return S.endless ? ['e', max(0, ARENA.indexOf(S.map)), S.wave] : [S.hell ? 'm' : S.hard ? 'h' : 'n', S.stage, S.wave]; };
+let nk = '', nt = -1e9, gone = 0;
+/** 지금 하는 일을 알린다: 15초마다 살펴, 하는 일이 바뀌었거나 1분이 지났으면 보낸다. 화면을 벗어나 있으면 보내지 않는다. 한 번이라도 거절되면(표가 아직 없음) 다시 켤 때까지 그만둔다 */
+export const here = async () => { if (!linked() || gone || document.hidden || !Save.me?.c || Save.me.redo || Save.dev?.on) return; const [k, i, w] = now(), t = performance.now(); if (k + i === nk && t - nt < 58000) return; nk = k + i; nt = t; try { const r = await fetch(`${LINK.url}/rest/v1/rpc/bd_here`, { method: 'POST', headers: { apikey: LINK.key, 'content-type': 'application/json' }, body: JSON.stringify({ p_code: Save.me.c, p_k: k, p_i: i, p_w: min(999, w) }), signal: AbortSignal.timeout(9000) }); if (r.status >= 400 && r.status < 500) gone = 1; } catch { /* 끊겼으면 다음 차례에 */ } };
+if (linked()) setInterval(here, 15000);
 heard.fn = () => push();
 document.addEventListener('visibilitychange', () => { if (document.hidden && tm && linked()) send(1); });
 if (gift()) keep(); if (Save.me?.n) push(1);

@@ -39,6 +39,9 @@ export const hellOpen = i => !!Save.dev?.on || !!Save.clear[`${i}h`];
 /** 프로필로 고를 수 있는 얼굴: 고봉과 봉멤 서른한 명 */
 export const FACES = ['gobong', ...Object.keys(UNIT)];
 export const face = () => [Save.pf, ...Save.team].find(id => FACES.includes(id)) || BASE[0];
+/** 무한 모드 한 판의 덱: [봉멤, 랭크, 그 판에서 준 피해의 몫(%)]. 기록을 세우면 run(맵마다 { w 웨이브, k 잡은 적, d 덱, day 날짜 })에 남긴다 */
+export const lineOf = S => { const all = Object.values(S.dealt).reduce((a, b) => a + b, 0) || 1; return S.team.filter(id => UNIT[id]).map(id => [id, Math.min(5, S.rank[id] || 1), Math.round((S.dealt[id] || 0) / all * 100)]); };
+export const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())}`; };
 /** 봉멤의 랭크(1~5) */
 export const rank = id => Math.min(5, Save.rank[id] || 1);
 /** 다음에 할 스테이지 */
@@ -50,7 +53,7 @@ export const ARENA = ['gate', 'city2', 'town3', 'wood2', 'peak3'], arenaOpen = i
 /** 이기면 받는 고봉밥. h 0 보통, 1 어려움(1.5배), 2 마계(2배). 처음 깨면 다시 두 배 */
 export const reward = (i, h, first) => (110 + i * 22 + (i % 3 === 2 ? 80 : 0)) * [1, 1.5, 2][+h || 0] * (first ? 2 : 1);
 /** 개발자 모드를 켜고 끈다. 켤 때 진짜 기록을 따로 챙겨 두고, 끌 때 back 이면 그 기록으로 돌아간다 */
-const REAL = ['clear', 'star', 'best', 'gold', 'candy', 'grow', 'rank', 'team', 'pos', 'met'];
+const REAL = ['clear', 'star', 'best', 'run', 'gold', 'candy', 'grow', 'rank', 'team', 'pos', 'met'];
 export const devOn = (on, back) => { const V = Save.dev ||= { ...DEV }; if (on) { V.real = structuredClone(Object.fromEntries(REAL.map(k => [k, Save[k]]))); } else { if (back && V.real) for (const k of REAL) { if (V.real[k] === undefined) delete Save[k]; else Save[k] = V.real[k]; } delete V.real; } V.on = on ? 1 : 0; store(); };
 /** 처음부터 다시: 설정과 계정만 남기고 모두 지운다 */
 export const wipe = () => { const { gift } = Save; delete Save.dev; adopt({}); if (gift) Save.gift = gift; store(); };

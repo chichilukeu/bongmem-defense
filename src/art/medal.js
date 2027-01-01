@@ -7,17 +7,17 @@ const METAL = [null,
   { t: ['#3d4560', '#727d9e', '#a3aecb', '#ccd6ea', '#eaf0fb', '#ffffff'], b: ['#55607f', '#3f4866'] },
   { t: ['#4e2112', '#8a4524', '#bd6c38', '#e0955a', '#f7c394', '#fff0dd'], b: ['#7a3a1e', '#5a2613'] }];
 /** 장 수. 앞 SW 장 동안 빛이 지나가고 나머지는 쉰다 */
-export const N = 44; const SW = 17;
+const NN = 44, SW = 17; export const N = NN;
 const STAR = [[], [[0, 0]], [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]], [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [3, 0], [-3, 0], [0, 3], [0, -3]]];
 /** 귀를 깎은 네모 안쪽으로 몇 도트 들어와 있는가. 밖이면 -1 */
 const deep = (x, y, w, h) => { const a = min(x, w - 1 - x), b = min(y, h - 1 - y); return a + b < 2 ? -1 : min(a, b, a + b - 2); };
-/** w×h 도트 테 한 줄(장 N 개). n 순위, R 금속 두께, no 번호를 앉히는가 */
-export function medal(n, w, h, R = 3, no = 0) {
+/** w×h 도트 테 한 줄(장 N 개, 1 이면 빛이 지나가지 않는 그림 한 장). n 순위, R 금속 두께, no 번호를 앉히는가 */
+export function medal(n, w, h, R = 3, no = 0, N = NN) {
   const { t: T, b: B } = METAL[n], c = document.createElement('canvas'), x = c.getContext('2d'), P = 3, W = w + P * 2, H = h + P * 2, box = (X, Y, s) => { x.fillStyle = s; x.fillRect(X, Y, 1, 1); }; c.width = W * N; c.height = H;
   let D = 0; if (no) { const q = document.createElement('canvas'), g = q.getContext('2d', { willReadFrequently: true }); q.width = w; q.height = h; g.font = `${round(h * .78)}px Sec`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(n, w / 2, h / 2); const I = g.getImageData(0, 0, w, h).data, L = []; let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (I[(j * w + i) * 4 + 3] > 118) { L.push([i, j]); x0 = min(x0, i); x1 = max(x1, i); y0 = min(y0, j); y1 = max(y1, j); } const dx = round((w - 1 - x0 - x1) / 2), dy = round((h - 1 - y0 - y1) / 2); D = new Set(L.map(([i, j]) => (j + dy) * w + i + dx)); D.top = y0 + dy; D.bot = y1 + dy; }
   const far = w + h * .8;
   for (let f = 0; f < N; f++) {
-    const s = f < SW ? -8 + (far + 14) * f / (SW - 1) : -99;
+    const s = f < SW && N > 1 ? -8 + (far + 14) * f / (SW - 1) : -99;
     for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) {
       const d = deep(X, y, w, h); if (d < 0) continue; const Q = X + y * .8 - s, lit = Q >= 0 && Q < 4 ? 2 : Q > -3 && Q < 7 ? 1 : 0, put = k => box(f * W + P + X, P + y, k);
       if (d === 0 || d === R + 1) { put(INK); continue; }

@@ -44,7 +44,7 @@ export function devDo(app, x, y) {
     case 'rall': for (const id of IDS) Save.rank[id] = +y; app.snd('ui'); break;
     case 'st': { const n = [0, 1, 2].map(h => Save.star[y + 'nhm'[h]] || 0), q = n[0] < 7 ? 1 : n[1] < 7 ? 2 : n[2] < 7 ? 3 : 0; [0, 1, 2].forEach(h => { const k = y + 'nhm'[h]; if (q > h) { Save.star[k] = 7; Save.clear[k] = 1; } else { delete Save.star[k]; delete Save.clear[k]; } }); app.snd('ui'); break; }
     case 'star': for (let i = 0; i < STAGES; i++) for (const h of 'nhm') { if (+y) { Save.star[i + h] = 7; Save.clear[i + h] = 1; } else { delete Save.star[i + h]; delete Save.clear[i + h]; } } app.snd(+y ? 'star2' : 'ui', .7); break;
-    case 'best': Save.best = {}; app.snd('ui'); break;
+    case 'best': Save.best = {}; delete Save.run; app.snd('ui'); break;
     case 'sw': V[y] = V[y] ? 0 : 1; app.snd('ui'); break;
     case 'show': { const go = () => app.enter({ show: y, stage: 3 }); app.snd('ok'); if (S && !S.show) sc.ask('지금 전투를 끝낼까요?', '이펙트를 구경하러 가면 이번 판은 여기서 끝나요.', '구경하기', go); else go(); return; }
     case 'go': app.show?.turn(+y); return; case 'hit': app.snd('ui', .5); app.show?.hit(); return; case 'use': app.snd('ui', .5); app.show?.use(); return;

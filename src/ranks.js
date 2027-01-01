@@ -1,7 +1,9 @@
 // 무한 모드 순위. 맵마다 따로 겨루고, 한 사람에 한 줄(가장 멀리 간 기록)이다. 연결돼 있으면 cloud.js 가 받아 둔 진짜 순위를, 아니면 예시를 돌려준다
-import { Save, ARENA, FACES, face } from './save.js';
+import { Save, ARENA, FACES, face, cleared, rank } from './save.js';
+import { sum } from './stars.js';
+import { STAGES } from './field.js';
 import { UNIT } from './units.js';
-import { linked, held } from './cloud.js';
+import { linked, held, look } from './cloud.js';
 import { MEM } from './members.js';
 const { max, min } = Math;
 /** 온라인 순위를 잇기 전에 화면을 볼 수 있게 채워 두는 예시 100명. 공개 사이트에는 넣지 않는다(dev/site.py 가 0 으로 바꾼다) */
@@ -23,3 +25,10 @@ export const board = id => {
   if (linked()) { const b = held(at); return b ? { L: b.L.map((d, i) => ({ ...d, f: WHO[d.f] || 'gobong', me: i + 1 === b.r ? 1 : 0 })), r: b.r, w: max(b.w, mine) } : { L: [], r: 0, w: mine }; }
   const L = SAMPLE ? [...fake(at)] : []; let r = 0; if (mine && SAMPLE) { r = L.filter(a => a.w >= mine).length + 1; if (r <= MOST) { L.splice(r - 1, 0, { n, f: face(), w: mine, me: 1 }); L.length = min(L.length, MOST); } } return { L, r, w: mine };
 };
+/** 받은 덱을 게임의 봉멤으로 옮긴다. 기록의 덱은 한글 이름, 저장된 팀은 봉멤 번호로 온다 */
+const deckOf = L => (Array.isArray(L) ? L : []).map(([n, r, p]) => [UNIT[n] ? n : WHO[n], min(5, max(1, r | 0)), p | 0]).filter(a => UNIT[a[0]]).slice(0, 8), no = i => i < 0 ? '-' : `${(i / 3 | 0) + 1}-${i % 3 + 1}`;
+const mineAt = at => { const id = ARENA[at], o = Save.run?.[id]; let hi = -1, hell = 0; for (let i = 0; i < STAGES; i++) { if (cleared(i)) hi = i; if (Save.clear[i + 'm']) hell++; } const ok = o && o.w === Save.best[id]; return { k: ok ? o.k : -1, day: ok ? o.day : '', d: ok ? deckOf(o.d) : Save.team.map(a => [a, rank(a), 0]), cur: ok ? 0 : 1, st: no(hi), hell, star: sum(), W: ARENA.map(a => Save.best[a] || 0) }; };
+/** 예시 순위의 선수 카드: 이름에서 지어낸다 */
+const fakeCard = (at, d) => { let s = [...d.n].reduce((a, h) => (a * 31 + h.charCodeAt(0)) % 2147483647, 7 + at); const r = () => (s = s * 16807 % 2147483647) / 2147483647, L = Object.keys(UNIT), D = []; r(); while (D.length < 8) D.push([L.splice(r() * L.length | 0, 1)[0], 1 + (r() * 5 | 0), 4 + (r() * r() * 30 | 0)]); return { k: d.w * 26 + (r() * 60 | 0), day: '2027.01.01', d: D, cur: 0, st: no(14), hell: r() * 16 | 0, star: 70 + (r() * 60 | 0), W: ARENA.map((_, i) => i === at ? d.w : r() < .2 ? 0 : max(1, d.w * (.35 + r() * .6) | 0)) }; };
+/** 선수 카드에 적을 것: { k 잡은 적(-1 모름), day 세운 날, d 덱 [[봉멤, 랭크, 피해 몫]], cur 그 판의 덱이 아니라 지금 덱인가, st 스토리, hell 마계, star 별, W 맵마다의 기록 }. 온라인이면 약속(Promise)이고 못 받으면 0 */
+export const card = (at, d) => d.me ? mineAt(at) : !linked() ? fakeCard(at, d) : look(at, d.n).then(v => v && { k: v.k, day: v.day, d: deckOf(v.d), cur: v.cur, st: /^\d-\d/.test(v.st) ? v.st.slice(0, 3) : '-', hell: v.hell, star: v.star, W: v.W });
