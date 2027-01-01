@@ -41,7 +41,7 @@ let box; const pack = i => fetch(`assets/sfx${i}.json`).then(r => r.json()), sfx
 export class Audio {
   constructor(set) { this.set = set; this.buf = {}; this.last = {}; this.ok = false; this.beats = {}; this.want = null; this.files = {}; this.tapes = {}; this.recent = {}; this.n = 0; this.ugh = []; }
   async init() { // 첫 클릭 때 호출
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } const A = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); const g = v => { const n = A.createGain(); n.gain.value = v; return n; };
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; } const A = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); const g = v => { const n = A.createGain(); n.gain.value = v; return n; };
     this.master = g(.9); this.vol = g(1); const lim = A.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .16; lim.knee.value = 6; this.master.connect(lim); lim.connect(this.vol); this.vol.connect(A.destination);
     this.sfx = g(1); this.uis = g(1); this.mus = g(1); this.fade = g(1); this.duck = g(1); this.lp = A.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 18000; this.mus.connect(this.lp); this.lp.connect(this.duck); this.duck.connect(this.fade); this.sfl = g(1); this.sfx.connect(this.sfl); this.sfl.connect(this.fade); this.fade.connect(this.master); this.uis.connect(this.master);
     // 소리가 하나도 안 나는 동안 브라우저는 그 길을 쉬게 두고 크기 바꾸기도 멈춘다. 들리지 않는 소리를 늘 흘려 길을 깨워 둔다(없으면 전투 효과음이 0 에 멈춘 채 남는다)
