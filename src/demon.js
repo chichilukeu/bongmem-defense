@@ -3,7 +3,7 @@ import { turns, WK, jinx, up4 } from './foes.js';
 import { LANES, TOTAL, CUR, along, cx, cy, TW, TH, GX, GY, COLS, ROWS, kind } from './field.js';
 const { PI, min, max, floor, random, hypot, abs, cos, sin } = Math;
 export const K = {
-  moon: 6, rush: .57, fast: [1.2, 1.15, 1.1, 1.1, 1.2], more: 1, gw: 12, ghost: .28, hp: 1.04, // 붉은 달이 뜨는 간격(웨이브), 몰려오는 시간, 막마다의 걸음(배), 덤으로 오는 정예, 우두머리 그림자가 오는 웨이브와 그 체력, 어려움에 견준 적의 체력
+  moon: 6, rush: .57, fast: [1.2, 1.15, 1.1, 1.1, 1.2], more: 1, gw: 12, ghost: .28, hp: 1.04, big: { philotos: .97 }, // 붉은 달이 뜨는 간격(웨이브), 몰려오는 시간, 막마다의 걸음(배), 덤으로 오는 정예, 우두머리 그림자가 오는 웨이브와 그 체력, 어려움에 견준 적의 체력, 우두머리마다 따로 곱하는 체력
   ring: 12, run: 3, dash: 1.9, dashb: 1.35, // 1막 종소리: 몇 초마다, 몇 초 동안, 적과 우두머리의 걸음(배)
   close: .7, // 2막 커닝 금지: 붙어 선 봉멤의 공격 속도
   sprout: 5, back: .25, most: 10, // 3막 붉은 싹: 되살아나는 시간과 체력, 한꺼번에 돋는 수
