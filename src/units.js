@@ -43,6 +43,8 @@ export const open4 = u => u.lv >= LV.uniq && !u.seal;
 export const BRK = { max: 100, g: .35, h: .1, a: 1.5, b: .35, cap: 1200, step: 5, as: .1, low: 150, as2: .05 }, brkCost = (id, n) => min(BRK.cap, round(UNIT[id].cost * (BRK.a + BRK.b * n) / 5) * 5), brkAs = id => UNIT[id].cost <= BRK.low ? BRK.as2 : BRK.as;
 /** 돌파로 는 공격 속도의 몫 */
 export const brkQ = (id, n = 0) => brkAs(id) * floor(n / BRK.step);
+/** 힐러의 회복량: 한 번에(hot 이 있으면 1초마다) 채워 주는 체력. 힐러가 아니면 0. 화면에는 공격력 대신 이것을 보인다 */
+export const mends = (id, K) => UNIT[id].role === 'heal' && K.v['치료량'] || 0, /* 스킬 설명에 공격력이 나오는 힐러(숍숍)는 회복량과 함께 공격력도 보인다 */ fights = id => /공격력/.test(UNIT[id].ad + UNIT[id].sd), MEND = id => UNIT[id].v['속삭임(초)'] ? '초당 회복량' : '회복량';
 /** 공격 속도(배): LV.3 에서 한 번, 그 뒤로는 돌파 다섯 번마다 */
 export const quick = (id, lv, n = 0) => (lv >= LV.fast ? LV.as : 1) + brkQ(id, n);
 /** 일벌이 한 번 쏘고 다시 쏘기까지(초). 일벌은 돌파와 달 조각(k)으로 빨라지고, LV.3 으로는 빨라지지 않는다 */

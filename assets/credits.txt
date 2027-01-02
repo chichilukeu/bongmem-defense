@@ -5,7 +5,7 @@
    예)  "act1": "봉즈란_테마.mp3",
 3. 게임을 새로고침하면 끝. 비워 둔 칸은 지금의 임시 음악이 계속 나온다.
 
-first 처음 화면(타이틀) / title 메인 화면 / map 길목·보상 화면 / act1~act5 막별 전투 / boss 보스전 / ending 엔딩
+first 처음 화면(타이틀) / title 메인 화면 / map 길목·보상 화면 / act1~act5 막별 전투 / boss1~boss5 막별 우두머리전(from~to 사이를 되풀이한다) / ending 엔딩
 
 
 == assets/font/Galmuri-OFL.txt
@@ -126,6 +126,7 @@ y_ 성장 화면, 별, 별사탕 소리: Versilian Community Sample Library - Ve
 글로켄슈필, 핸드차임, 모루, 큰북, 셰이커, 마크 트리, 핑거 심벌 등을 골라 자르고 다듬어 썼다.
 https://github.com/sgossner/VCSL  ·  http://creativecommons.org/publicdomain/zero/1.0/
 클리어·패배 음악(bgm/win.mp3, bgm/lose.mp3): 이 게임을 위해 새로 쓴 곡. 악기 소리는 VS Chamber Orchestra: Community Edition 의 녹음 (CC0 1.0, 실제 악기 녹음)
+우두머리 노래 다섯 곡(bgm/boss1~5.mp3): 이 게임을 위해 새로 쓴 곡. 악기 소리는 VS Chamber Orchestra: Community Edition(현악기, 금관, 팀파니, 북, 심벌, 징)과 Versilian Community Sample Library(종, 파이프 오르간, 큰북, 톰톰)의 녹음 (CC0 1.0, 실제 악기 녹음)
 막 노래 다섯 곡(bgm/act1~5.mp3): 이 게임을 위해 새로 쓴 곡. 악기 소리는 실제 악기 녹음 (모두 CC0 1.0)
 VS Chamber Orchestra: Community Edition(클라리넷, 플루트, 오보에, 호른, 현악기), Versilian Community Sample Library(피아노, 전자 피아노, 리코더, 오카리나, 하모니카, 마림바, 비브라폰, 엄지 피아노, 스트럼스틱, 단짜인, 하프, 종, 북),
 Karoryfer Samples 의 shinyguitar(기타), meatbass(콘트라베이스)

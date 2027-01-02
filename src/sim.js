@@ -26,7 +26,7 @@ export const TUNE = { hp: 7, step: 1.06, wave: 15, bend: 2, n: [10, 33], nb: 1, 
 export const POOL = [[1, ['sikppang', 'sibong']], [4, ['bongsin']], [7, ['josu', 'mikki']], [9, ['rijel']], [11, ['kiwi', 'akbo']], [16, ['ilbeol', 'ppanyang']], [21, ['neugeu', 'sodung', 'multteok']], [26, ['haepari', 'nalgae']]], BOSSES = ['imugi', 'yohan', 'ilbeol', 'philotos', 'bongsin'];
 /** 무한 모드의 우두머리: 15웨이브에는 그 막의 우두머리, 30웨이브에 한 번 더, 그 뒤로는 10웨이브마다 차례로 */
 export const chiefW = w => w === 15 || w >= 30 && w % 10 === 0;
-const chiefOf = (ch, w) => BOSSES[(ch + (w < 30 ? 0 : w / 10 - 2)) % 5], OWN = [];
+export const chiefOf = (ch, w) => BOSSES[(ch + (w < 30 ? 0 : w / 10 - 2)) % 5], OWN = [];
 /** 무한 모드의 15웨이브에 꼭 나오는 적: 그 막의 스테이지들에 나오는 적 모두(21웨이브부터 오는 느그봉신만 빼고) */
 const own = ch => OWN[ch] ||= [...new Set(ACTS[ch].foe.flatMap(L => L.map(p => p[0])))].filter(id => !MOBS[id].rare);
 /** 날아다니는 봉멤이 비행 적에게 주는 피해(배) */
@@ -34,8 +34,8 @@ export const AIR = 2;
 /** 비행 적을 때릴 수 있는 봉멤은 비행 적부터 노린다 */
 const rank = (u, m) => m.d + (m.air ? 1e5 : 0);
 const pickW = L => L[floor(random() * L.length)];
-/** 정예가 코어를 떨굴 확률. 우두머리는 반드시 하나 떨군다 */
-export const SWEET = .3;
+/** 정예가 코어를 떨굴 확률: 스토리, 무한 모드. 우두머리는 반드시 하나 떨군다 */
+export const SWEET = .3, SWEET8 = .2;
 /** 웨이브 w 에 섞이는 적 */
 export const kin = (S, w) => S.endless ? [...new Set([...POOL.filter(p => w >= p[0]).flatMap(p => p[1]).slice(-7), ...w === 15 && S.ch >= 0 ? own(S.ch) : []])] : S.foes.filter(p => w >= p[1]).map(p => p[0]);
 /** 웨이브 w 에 오는 정예. 도감의 '만날 수 있는 곳'도 이 규칙을 그대로 읽는다. five 5웨이브째(하나는 꼭 온다), boss 그 자리에 우두머리가 온다, n 덤으로 더 오는 수, a 땅 위의 정예, f 덤의 하나로만 오는 비행 정예.
@@ -177,7 +177,7 @@ export class Sim {
   }
   kill(m) {
     if (this.hell) HL.fell(this, m);
-    if (m.jail > 0) this.unjail(m); m.dead = 1; if (m.crys > 0) this.as(m.cu, () => ATK.cecilia.crack(this, m.cu, m)); this.tr(m).die?.(this, m); this.release(m); this.kills++; if (m.big === 2 && !m.ghost) this.rec.boss = this.t - m.t0; if (m.big === 2 || m.big && random() < SWEET) this.sweet(m); let c = this.after(m) + (m.free ? 0 : round((m.big === 2 ? 160 : m.big ? 60 : 4 + this.wave * .22))); for (const s of this.units) if (ATK[s.id].kill) c += ATK[s.id].kill(this, s, m) || 0; this.gain(c); if (c) this.num('+' + c, 'coin', m.X, m.Y - m.top - 12); this.fx(m.big ? 'boom' : 'poof', m.X, m.Y - m.top * .45); for (let i = 0; i < (m.big ? 8 : 1); i++) this.bit('coin', m.X, m.Y - 14, -PI / 2 + (random() - .5) * 1.6, 60 + random() * 60, .7);
+    if (m.jail > 0) this.unjail(m); m.dead = 1; if (m.crys > 0) this.as(m.cu, () => ATK.cecilia.crack(this, m.cu, m)); this.tr(m).die?.(this, m); this.release(m); this.kills++; if (m.big === 2 && !m.ghost) this.rec.boss = this.t - m.t0; if (m.big === 2 || m.big && random() < (this.endless ? SWEET8 : SWEET)) this.sweet(m); let c = this.after(m) + (m.free ? 0 : round((m.big === 2 ? 160 : m.big ? 60 : 4 + this.wave * .22))); for (const s of this.units) if (ATK[s.id].kill) c += ATK[s.id].kill(this, s, m) || 0; this.gain(c); if (c) this.num('+' + c, 'coin', m.X, m.Y - m.top - 12); this.fx(m.big ? 'boom' : 'poof', m.X, m.Y - m.top * .45); for (let i = 0; i < (m.big ? 8 : 1); i++) this.bit('coin', m.X, m.Y - 14, -PI / 2 + (random() - .5) * 1.6, 60 + random() * 60, .7);
     if (m.big) { this.fx('wave2', m.X, m.Y - 2, { p: 'gold' }); if (m.big === 2) for (let i = 1; i < 4; i++) this.later(i * .16, () => this.fx('boom', m.X + (i - 2) * 46, m.Y - m.top * (.2 + i * .16))); this.chips('gold', m.X, m.Y - m.top * .5, m.Y, -PI / 2, 14, 210); this.shake(.4); this.pause(m.big === 2 ? .16 : .06, m.big === 2); this.light(m.X, m.Y, 120, '#ffd75e', .3); this.snd('x_' + m.id, 1.3, m.big === 2 ? .7 : .84); this.snd(m.big === 2 ? 'xboss' : 'xbig', .85); } else this.snd('x_' + m.id, 1, .95 + random() * .12); if (this.t - (this.coT || 0) > .09) { this.coT = this.t; this.snd(c > 12 ? 'coins' : 'coinone', .3); }
   }
   /** 감옥이 부서져 들보와 창살이 튀어 나간다 */
@@ -186,7 +186,7 @@ export class Sim {
   after(m) {
     if (m.wanted) { const u = m.wu, v = UNIT.tesmer.v; this.crime = 0; for (let i = 0; i < 3; i++) this.bit('coin', m.X, m.Y - 20, -PI / 2 + (i - 1) * .5, 110, .8); if (u && open4(u) && this.units.includes(u)) { let n = 0; for (const o of [...this.mobs]) if (o !== m && o.id === m.id && this.hit(o) && this.reaches(u, o)) { n++; this.fx('accomplice', o.X, o.Y - o.top * .45); this.hurt(o, o.mhp * v['공범 피해(%)'] / 100 * (o.big ? .4 : 1), { hit: 'blue', ef: 0, big: 1, u }); } if (n) { this.snd('u_tesmer', .8); this.say(u); } } return v['현상금']; } return 0;
   }
-  /** 코어: 우두머리는 꼭, 정예는 SWEET 의 확률로 하나 떨군다. 주워지는 모습(loot)은 그림일 뿐이고 수는 바로 센다 */
+  /** 코어: 우두머리는 꼭, 정예는 SWEET(무한 모드는 SWEET8) 의 확률로 하나 떨군다. 주워지는 모습(loot)은 그림일 뿐이고 수는 바로 센다 */
   sweet(m) { this.candy++; const a = m.X < 480 ? 1 : -1; this.loot.push({ X0: m.X, Y0: m.Y - m.top * .55, X: max(40, min(920, m.X + a * (14 + random() * 16))), Y: max(150, m.Y + 2), x: m.X, y: m.Y - m.top * .55, t: 0 }); this.snd('candy', .7); }
   /** 한꺼번에 서 있던 가장 많은 수를 적어 둔다(별 조건에 쓴다) */
   tally() { const R = this.rec, L = this.units, up = (k, v) => { if (v > R[k]) R[k] = v; }; up('most', L.length); up('role', new Set(L.map(u => u.role)).size); up('l5', L.filter(u => u.lv >= LV.max).length); }
@@ -298,7 +298,7 @@ export class Sim {
   /** 조건을 따지지 않고 고유 스킬을 바로 쓴다(개발자 모드, 구경 무대). 조건이 있어야 나가는 스킬은 그 조건을 만들어 준다(attacks.js 의 cast) */
   cast(u) { const A = ATK[u.id], D = this.dev; if (u.lv < LV.uniq) { const p = u.paid, c = this.coin; this.coin = 1e9; while (u.lv < LV.uniq) this.lvUp(u); this.coin = c; u.paid = p; } u.sayT = 0; return this.as(u, () => { this.force = 1; const d = u.kit.dmg * this.pow(u), r = A.cast ? A.cast(this, u, d) : A.uniq?.(this, u, d); this.force = 0; if (r) this.bang(u); return r; }); }
   act(u, dt) {
-    const A = ATK[u.id]; u.hurt = max(0, u.hurt - dt); u.kt = max(0, (u.kt || 0) - dt); u.at = max(0, u.at - dt); u.lt = max(0, u.lt - dt); u.born = max(0, u.born - dt); u.calm = (u.calm || 0) + dt; for (const k of ['haste', 'cheerT', 'warm', 'queen', 'wake', 'sc', 'rage', 'giant', 'stand', 'share', 'critT', 'hot']) if (u[k] > 0) u[k] -= dt; if (u.pd && u.calm > 4) this.cure(u, u.max * .04 * dt); if (u.hot > 0 && (u.hc = (u.hc || 0) - dt) <= 0) { u.hc = .5; const p = this.src; this.src = u.hotU; this.cure(u, u.hotK * .5, 1); this.src = p; } this.src = u; A.tick?.(this, u, dt); for (const k of JINX) if (u[k] > 0 && (u[k] -= dt) <= 0 && k === 'mute') this.bit('news', u.X, u.Y - 30, -PI / 2, 30, .5); if (u.mute > 0 || u.doze > 0 || u.daze > 0) { this.src = 0; return; }
+    const A = ATK[u.id]; u.hurt = max(0, u.hurt - dt); u.kt = max(0, (u.kt || 0) - dt); u.at = max(0, u.at - dt); u.lt = max(0, u.lt - dt); u.born = max(0, u.born - dt); u.calm = (u.calm || 0) + dt; for (const k of ['haste', 'cheerT', 'warm', 'queen', 'wake', 'sc', 'rage', 'giant', 'stand', 'share', 'critT', 'hot']) if (u[k] > 0) u[k] -= dt; if (u.pd && u.calm > 4 && !A.worn) this.cure(u, u.max * .04 * dt); if (u.hot > 0 && (u.hc = (u.hc || 0) - dt) <= 0) { u.hc = .5; const p = this.src; this.src = u.hotU; this.cure(u, u.hotK * .5, 1); this.src = p; } this.src = u; A.tick?.(this, u, dt); for (const k of JINX) if (u[k] > 0 && (u[k] -= dt) <= 0 && k === 'mute') this.bit('news', u.X, u.Y - 30, -PI / 2, 30, .5); if (u.mute > 0 || u.doze > 0 || u.daze > 0) { this.src = 0; return; }
     if (A.uniq && open4(u) && !(u.sc > 0)) { if (A.uniq(this, u, u.kit.dmg * this.pow(u))) { u.sc = UNIT[u.id].sc; this.bang(u); } else u.sc = .5; }
     const as = quick(u.id, u.lv, u.brk) * (1 + (u.haste > 0 ? u.hasteK || .2 : 0)) * (u.combo ? 1 + u.combo * u.kit.v['연타마다 속도(%)'] / 100 : 1) * (A.fast?.(u) || 1) * (u.numb > 0 ? .75 : 1) * (u.sticky > 0 ? .6 : 1) * (this.hell ? HL.hand(this, u) : 1); u.cd -= dt * as; if (u.cd > 0 || u.stand > 0) { this.src = 0; return; }
     const t = this.first(u) || (A.aid?.(this, u) ? u : 0); if (!t || t !== u && A.skip?.(this, u, t)) { u.cd = .08; this.src = 0; return; } u.cd = u.kit.cd; u.n++; u.at = .36; u.la = t === u ? undefined : line(u.id) ? u.a : atan2(t.Y - u.Y, t.X - u.X); if (t !== u && abs(t.X - u.X) > 4 && !line(u.id)) u.face = t.X < u.X ? -1 : 1; let k = 1; { const a = t !== u && this.chess(u); if (a) { const v = a.kit.v, n = v['몇 번째마다']; if ((u.pc = (u.pc || 0) + 1) >= n) { u.pc = 0; k += v['피해 증가(%)'] / 100; this.fx('promo', u.X, u.Y + 4); this.fx('hit', u.X, u.Y - 46, { p: 'pink' }); this.snd('h_mikaelin', .5); } u.promo = u.pc === n - 1; } else if (t !== u) { u.pc = 0; u.promo = false; } } const go = q => { const e = t === u || !t.dead ? t : this.first(u); if (e && this.units.includes(u)) { if (!(u.giant > 0)) this.snd('a_' + u.id, .6); A.go(this, u, e, u.kit.dmg * this.pow(u) * q); } if (this.ohm) for (const s of this.ohm) ATK[s.id].every(this, s); }; go(k); if (u.echo) { const e = u.echo; u.echo = 0; this.later(.2, () => { u.at = .36; this.fx('wave', u.X, u.Y - 4, { p: 'wine' }); go(k * e); }); } this.src = 0;

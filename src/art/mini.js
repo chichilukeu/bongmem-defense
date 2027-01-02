@@ -1,10 +1,11 @@
 // 글줄에 끼우는 작은 아이콘. 9칸 안팎이라 글자 키와 같고, 전투 도트와 같은 테두리색을 두른다.
-const K = '#1b1024', PAL = { w: '#fff6e4', k: K, s: '#c9cfe0', S: '#7d86a6', r: '#e0453a', R: '#a82a30', p: '#ff9a8a', g: '#ffc933', y: '#ffe89a', o: '#c9861f', d: '#8a5433', D: '#c98a4a', b: '#4f8fe8', B: '#a8d4ff', n: '#4fae4a', N: '#9ae07a' };
+const K = '#1b1024', PAL = { w: '#fff6e4', k: K, s: '#c9cfe0', S: '#7d86a6', r: '#e0453a', R: '#a82a30', p: '#ff9a8a', g: '#ffc933', y: '#ffe89a', o: '#c9861f', d: '#8a5433', D: '#c98a4a', b: '#4f8fe8', B: '#a8d4ff', n: '#4fae4a', N: '#9ae07a', f: '#ffa04a', F: '#ffcf98' };
 const SWORD = ['.......ww', '......wws', '.....wws.', '....wws..', 'o..wws...', '.owws....', '..oo.....', '.d.oo....', 'd........'];
 export const MINI = {
   heart: ['.rr.rr.', 'rpprrrR', 'rprrrrR', 'rrrrrRR', '.rrrRR.', '..rRR..', '...R...'], fist: SWORD, sword: SWORD,
   clock: ['..ooooo..', '.owwwwwo.', 'owwwkwwwo', 'owwwkwwwo', 'owwwkkkwo', 'owwwwwwwo', 'owwwwwwwo', '.owwwwwo.', '..ooooo..'],
   skull: ['.wwwwwww.', 'wwwwwwwww', 'wkkwwwkkw', 'wkkwwwkkw', 'wwwwkwwww', '.wwwwwww.', '..w.w.w..'],
+  paw: ['..Ff.Ff..', '..ff.ff..', 'Ff.....Ff', 'ff.FFf.ff', '..Fffff..', '.Fffffff.', '.fff.fff.'],
   coin: ['..gggg..', '.gyyyyo.', 'gyywwyyo', 'gyywggyo', 'gyywggyo', 'gyygggyo', '.gyyyyo.', '..oooo..'],
   flag: ['d.......', 'drrrrr..', 'drprrrr.', 'drrrrrrr', 'drrrrr..', 'dRRR....', 'd.......', 'd.......', 'd.......'],
   danger: ['....g....', '...gyg...', '...gkg...', '..gykyg..', '..gykyg..', '.gyyyyyg.', '.gyykyyg.', 'ggggggggg'],

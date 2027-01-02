@@ -116,6 +116,7 @@ export const ATK = {
     goat(S, u, m, d) { if (u.thorn > S.t) return; u.thorn = S.t + .22; S.fx('thorn', m.X, m.Y + 5); S.bit('heart', m.X, m.Y - 18, -PI / 2, 60, .6); S.hurt(m, d * V(u)['가시 피해(%)'] / 100, { hit: 'rose', ef: 0, u }); S.cure(S.hero, V(u)['고봉 회복']); S.say(u); },
   },
   haetnyang: {
+    worn: 1, // 맞지 않고 있어도 체력이 저절로 차지 않는다(sim.js 의 act). 힐러의 치료는 받는다
     tick(S, u, dt) { if ((u.idle = (u.idle || 0) + dt) > 1.6) u.combo = 0; },
     go(S, u, t, d) { u.idle = 0; const m = V(u)['최대 연타']; u.combo = min(m, (u.combo || 0) + 1); const full = u.combo >= m; S.fx('claw', t.X, t.Y - t.top * .4, { h: u.n % 2 }); if (full) S.fx('hitb', t.X, t.Y - t.top * .4, { p: 'fire' }); S.circle(t.X, t.Y, 18, q => S.hurt(q, q === t ? d : d * .4, { hit: full ? 'fire' : 'orange', ef: q === t ? 0 : undefined })); S.snd('h_haetnyang', .55, 1 + u.combo * .04); },
     last(S, u) { if (!on(u) || (u.life = u.life ?? V(u)['목숨']) <= 0) return 0; u.life--; u.hp = u.max * V(u)['일어날 때 체력(%)'] / 100; u.born = .5; S.rise('ic_haetnyang', u.X, u.Y - 50, 1); S.fx('revive', u.X, u.Y - 34); S.fx('wave2', u.X, u.Y - 4, { p: 'orange' }); S.chips('fire', u.X, u.Y - 24, u.Y, -PI / 2, 14, 210); S.light(u.X, u.Y - 20, 150, '#ffb060', .5); S.circle(u.X, u.Y, 56, e => S.hurt(e, u.kit.dmg * S.pow(u) * V(u)['할퀴기(배)'], { hit: 'orange', push: 20, big: 1 })); S.snd('meow', .8); S.say(u); return 1; },
