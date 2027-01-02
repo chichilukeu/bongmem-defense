@@ -36,7 +36,7 @@ const fp = (id, w, h, z, c = '') => `<span class="pf ${c}">${bgd(id, z)}${face3(
 const fo = id => `<span>${foe(id)}${MOBS[id].fly ? hit('sky', 'wg') : ''}</span>`;
 /** 나무 게시판 창 */
 /** 첫 화면과 메인 화면 왼쪽 아래에 적는 판 번호. 새 판을 낼 때 여기만 고친다 */
-const VER = '<i class="ver">v1.1.2</i>';
+const VER = '<i class="ver">v1.1.3</i>';
 const win = (c, h, x) => `<div class="${c}" data-w="">${x ? `<button class="bt r xx" data-a="back">${ico('x')}</button>` : ''}${h}</div>`;
 /** 사거리 칸 그림: 하얀 칸이 봉멤이 서는 자리. 맵 전체를 보는 봉멤은 칸을 다 그리면 혼자 빽빽해지므로, 같은 크기의 칸이 가장자리로 갈수록 흐려지며 끝없이 이어지는 모양으로 그리고 아래에 '맵 전체'라고 적는다 */
 const FAR = [1, 1, .7, .32, .12];
@@ -122,7 +122,7 @@ export class Screens {
     this.app.au.prep(ACTS[stageOf(i)[0]].dark); const B = this.top, L = []; const s = this.open('', { c: 'dim hdm', id: 'hell', off: () => { for (const a of L) a.cancel(); if (B) B.e.style.visibility = ''; } }); s.draw = () => {
       const [a, k, m] = stageOf(i), A = ACTS[a], [no, nm] = sname(i), R = RULE[a], [wn, wt] = WAKE[A.boss], v = have(i, 2), f = !Save.clear[i + 'm'], row = (p, t, d) => `<div class="hrl">${p}<span><b>${t}</b><small>${d}</small></span></div>`;
       s.e.innerHTML = `<div class="stb hlb" data-w=""><span class="hcr">${bigMoon(104)}</span><button class="bt r xx" data-a="back">${ico('x')}</button><div class="hhd">${pic('hbg', () => big('마계', 40, ['#ffe0b0', '#ff7a4a', '#7d1220']), 'hbg')}</div>
-  <div class="stv"><div class="hlf"><span class="pf dk stm"><img class="cov" draggable="false" src="assets/map/${m}_h.png"><b class="tag">${no} ${nm}</b></span><div class="hcl">${CAL(k).map(([w, t]) => `<span class="${w === 18 ? 'z' : ''}"><i>${moon(5)}<em>${w}</em></i><b>${t}</b></span>`).join('')}</div></div><div class="hrs ${k === 2 ? 'x3' : ''}">${row(ruleIco(a), '붉은 달 · ' + R.n, R.t)}${row(shardIco(), '달 조각', '붉은 달을 넘기거나, 정예 적을 잡으면 10% 확률로 획득.<br><em>1레벨</em> 봉멤 한 명의 공격력 25% 증가 / <em>2레벨</em> 공속 25% 증가.')}${k === 2 ? row(`<i class="hbs">${wokeFace(A.boss, 'k')}</i>`, `${BOSS[A.boss].n} 각성 · ${wn}`, `체력이 절반 아래로 떨어지면 깨어난다. ${wt}`) : ''}</div></div>
+  <div class="stv"><div class="hlf"><span class="pf dk stm"><img class="cov" draggable="false" src="assets/map/${m}_h.png"><b class="tag">${no} ${nm}</b></span><div class="hcl">${CAL(k).map(([w, t]) => `<span class="${w === 18 ? 'z' : ''}"><i>${moon(5)}<em>${w}</em></i><b>${t}</b></span>`).join('')}</div></div><div class="hrs ${k === 2 ? 'x3' : ''}">${row(ruleIco(a), (R.ever ? '' : '붉은 달 · ') + R.n, R.t)}${row(shardIco(), '달 조각', '붉은 달을 넘기거나, 정예 적을 잡으면 10% 확률로 획득.<br><em>1레벨</em> 봉멤 한 명의 공격력 25% 증가 / <em>2레벨</em> 공속 25% 증가.')}${k === 2 ? row(`<i class="hbs">${wokeFace(A.boss, 'k')}</i>`, `${BOSS[A.boss].n} 각성 · ${wn}`, `체력이 절반 아래로 떨어지면 깨어난다. ${wt}`) : ''}</div></div>
   ${this.strip(A.foe[k].some(f => MOBS[f[0]].fly))}
   <div class="hgo">${goalList(goals(i, 2).map((g, q) => ({ t: says(g), on: v >> q & 1 })), 'dk')}</div><button class="bt hgo2" data-a="go:${i}:m"><b>마계로 들어가기</b><span>18웨이브</span><span class="rw">${rice()}${digits(reward(i, 2, f))}${f ? '<em>처음 2배</em>' : ''}</span><span class="rw">${core()}<em>별 하나마다 ${per(2)}개</em></span></button></div>`;
     }; s.draw(); if (!B) return; const W = s.e.querySelector('[data-w]'), M = s.e.querySelector('.hcr'), U = VP.w / 960, go = (e, k, t, d = 0, f = 'ease-out') => { const a = e.animate(k, { duration: t, delay: d, easing: f, fill: 'both' }); L.push(a); return a; };

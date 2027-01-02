@@ -8,6 +8,8 @@ export const WK = { sk: 5.5, s: {}, at: {} }, beat = m => m.woke ? WK.sk : EVERY
 const { PI, atan2, hypot, random, min, max, floor, abs } = Math, T = PI * 2;
 export const EVERY = 8;
 /** 적이 봉멤에게 거는 디버프: 정전기, 눈을 가린 신문, 졸음, 기절(불비), 꿀 */
+/** 우두머리는 상태 이상이 30% 덜 먹힌다. 효과 하나마다 한 가지(시간이나 세기나 거리)만 줄인다 */
+export const HOLD = .7, held = m => m.big === 2 ? HOLD : 1;
 export const JINX = ['numb', 'mute', 'doze', 'daze', 'sticky'];
 /** 가까이 있는 다른 적 */
 const mates = (S, m, r, f) => { for (const o of S.mobs) if (o !== m && !o.dead && o.d > o.g && S.dist(o, m) < r) f(o); };
@@ -61,9 +63,9 @@ export const CHIEF = {
       ['꿀 던지기', (S, m) => { round_(S, m, 260, (o, i) => { if (i > 3) return; S.toss('f.glob', { X: m.X, Y: m.Y - m.top * .35 }, o.X, o.Y - 12, .4 + i * .08, () => { S.fx('honey', o.X, o.Y + 4); S.chips('honey', o.X, o.Y - 10, o.Y + 4, -PI / 2, 6, 150); S.snd('h_bia', .6, .8); if (!(o.hp > 0)) return; jinx(S, o, 'sticky', 5, m.atk * .3, m); S.lies.push({ f: 'f.pool', lay: 'decal', anim: 5, X: o.X, Y: o.Y, t: 0, life: 5 }); }); }); S.snd('u_bia', .5, .8); }]],
   },
   philotos: {
-    p: 'tox', d: '검을 내리꽂아 길을 따라 번개를 달리게 한다. 막히거나 기절하지 않으면 바퀴를 굴려 최대 4배까지 점점 빨라진다.',
+    p: 'tox', d: '검을 내리꽂아 길을 따라 번개를 달리게 한다. 막히지 않으면 바퀴를 굴려 최대 4배까지 점점 빨라진다.',
     s: [['번개 검', (S, m) => bolt(S, m), 1], ['바퀴 질주', 0]],
-    /* spin 굴린 시간(초): 막히거나 기절하면 0 부터 다시. rush 는 마계의 '폭주' */
+    /* spin 굴린 시간(초): 막히면 0 부터 다시. 기절하면 멈췄다가 그 빠르기부터 이어서 구른다(sim.js 가 기절한 동안 spT 를 맞춰 둔다). rush 는 마계의 '폭주' */
     t: { pace(S, m, v, dt) { m.cast = +(m.stop > 0); if (m.weak > 0 || m.wild && !(m.rush > 0) || S.t - (m.spT ?? S.t) > .25) m.spin = 0; m.spT = S.t; let k = 4.2; if (m.rush > 0) m.rush -= dt; else { if (m.weak > 0 || m.wild || !S.hit(m)) return v; const o = m.spin || 0; m.spin = o + dt; k = spin(m); if (o < 1 && m.spin >= 1 && !(S.t - m.spH < 8)) { m.spH = S.t; S.herald(m, '바퀴 질주'); S.fx('dustring', m.X, m.Y); S.fx('wave2', m.X, m.Y - 4, { p: 'tox' }); S.shake(.2); S.snd('engine', .7); } } m.gz = (m.gz || 0) - dt; if (m.gz <= 0) { m.gz = .28 / k; S.fx('dust', m.X - m.face * 24, m.Y, { p: 'earth' }); S.chips('tox', m.X - m.face * 20, m.Y, m.Y + 4, m.face > 0 ? PI : 0, 1, 170); } return v * k; }, bump(S, m) { const k = m.rush > 0 ? 4 : spin(m); m.rush = m.spin = 0; if (k < 2) return 1; S.shake(.35); S.fx('hitb', m.X + m.face * 34, m.Y - 30, { p: 'tox' }); S.snd('boom', .7); return 1 + (k - 1) * .2; } },
   },
   bongsin: {

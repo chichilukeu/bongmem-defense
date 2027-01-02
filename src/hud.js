@@ -69,6 +69,6 @@ export class Hud {
   warn(id, boss) { const e = document.createElement('div'); e.className = 'warn' + (boss ? ' boss' : ''); e.innerHTML = `${foe(id)}<b>${boss ? '우두머리' : '정예'} 등장</b>`; this.el.append(e); setTimeout(() => e.remove(), 2300); }
   /** 붉은 달이 떠오를 때 */
   /** 붉은 달이 뜬다는 알림. 큰 달은 판이 열릴 때 미리 그려 둔다 */
-  rise() { const e = document.createElement('div'), R = RULE[this.S.ch]; e.className = 'warn hwn'; e.innerHTML = `<span class="hwm">${bigMoon(96)}</span><span class="hwt"><b>붉은 달 · ${R.n}</b><small>${R.w}</small></span>`; this.el.append(e); setTimeout(() => e.remove(), 2600); }
+  rise() { const e = document.createElement('div'), R = RULE[this.S.ch]; e.className = 'warn hwn'; e.innerHTML = `<span class="hwm">${bigMoon(96)}</span><span class="hwt"><b>붉은 달${R.ever ? '' : ' · ' + R.n}</b><small>${R.w}</small></span>`; this.el.append(e); setTimeout(() => e.remove(), 2600); }
   no(id) { const C = this.cards[id]; if (C) this.bump(C.e, 'shk'); }
 }

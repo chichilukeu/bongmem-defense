@@ -7,9 +7,9 @@
 import { UNIT, open4 } from './units.js';
 import { CP } from './data.js';
 import { onPath, passes } from './field.js';
-import { JINX } from './foes.js';
+import { JINX, held } from './foes.js';
 import { might } from './demon.js';
-const { PI, cos, sin, atan2, random, min, max, floor, hypot, abs } = Math, T = PI * 2, up = 20, rnd = v => (random() - .5) * 2 * v, V = u => u.kit.v, on = open4, W = m => m.big === 2 ? .3 : m.big ? .55 : 1;
+const { PI, cos, sin, atan2, random, min, max, floor, hypot, abs } = Math, T = PI * 2, up = 20, rnd = v => (random() - .5) * 2 * v, V = u => u.kit.v, on = open4, W = m => (m.big === 2 ? .3 : m.big ? .55 : 1) * held(m);
 /** 다친 봉멤 가운데 가장 위험한 하나 */
 const weak = (S, u, q = .97) => { let b = 0, k = q; S.allies(u, a => { const r = a.hp / a.max; if (r < k) { k = r; b = a; } }); return b; };
 const busy = (S, u, n = 3) => { if (S.force) return true; const L = S.near(u, 0, 40); return L.length >= n || L.some(e => e.big); };
@@ -32,7 +32,7 @@ export const ATK = {
   gaho: {
     go(S, u, t, d) { const a = atan2(t.Y - u.Y, t.X - u.X), R = max(120, S.dist(u, t) + 34), v = 330; S.shot({ f: 'f.gahoarc', X: u.X + cos(a) * 10, Y: u.Y - up + 4, a, v, life: R / v * 2, back: u, bk: V(u)['돌아올 때(배)'], rr: 24, anim: 18, dmg: d, hit: 'sword', ef: 'gahohit', trail: 'sword', l: [1, .86, .45], snd: 'h_gaho' }); S.fx('gahocast', u.X + cos(a) * 20, u.Y - 18 + sin(a) * 14, { r: a }); },
     every(S, s) { s.cnt = (s.cnt || 0) + 1; if (s.cnt < V(s)['저주까지(번)'] || !S.mobs.some(m => S.hit(m))) return; s.cnt = 0; s.at = .36; S.as(s, () => ATK.gaho.curse(S, s, s.kit.dmg * S.pow(s))); },
-    curse(S, u, d) { S.say(u); S.dusk = 1.1; S.shake(.4); S.fx('rune', u.X, u.Y - 3, { p: 'dark' }); S.fx('wave2', u.X, u.Y - 5, { p: 'dark' }); S.mobs.filter(m => S.hit(m)).forEach((e, i) => S.later(.18 + min(.5, i * .03), () => { if (e.dead) return; if (i < 16) S.fx('curse', e.X, e.Y + 3); else S.fx('puff', e.X, e.Y - e.top * .5, { p: 'dark' }); const v = V(u); S.hurt(e, d * v['저주 피해(배)'], { hit: 'dark', ef: 0, big: 1 }); if (e.dead) return; /* 힘이 빠진다: 공격과 걸음이 약해지고, 정예와 보스는 하던 것도 멈춘다(sim.js 의 tr, foes.js 의 lead) */ e.weak = v['힘 빠짐(초)']; e.weakA = v['공격력 감소(%)'] / 100; e.weakV = v['느려짐(%)'] / 100; if (e.big) e.roll = e.stop = e.rush = 0; })); },
+    curse(S, u, d) { S.say(u); S.dusk = 1.1; S.shake(.4); S.fx('rune', u.X, u.Y - 3, { p: 'dark' }); S.fx('wave2', u.X, u.Y - 5, { p: 'dark' }); S.mobs.filter(m => S.hit(m)).forEach((e, i) => S.later(.18 + min(.5, i * .03), () => { if (e.dead) return; if (i < 16) S.fx('curse', e.X, e.Y + 3); else S.fx('puff', e.X, e.Y - e.top * .5, { p: 'dark' }); const v = V(u); S.hurt(e, d * v['저주 피해(배)'], { hit: 'dark', ef: 0, big: 1 }); if (e.dead) return; /* 힘이 빠진다: 공격과 걸음이 약해지고, 정예와 보스는 하던 것도 멈춘다(sim.js 의 tr, foes.js 의 lead) */ e.weak = v['힘 빠짐(초)'] * held(e); e.weakA = v['공격력 감소(%)'] / 100; e.weakV = v['느려짐(%)'] / 100; if (e.big) e.roll = e.stop = e.rush = 0; })); },
   },
   bia: {
     tick(S, u, dt) { const n = on(u) ? V(u)['고유 일벌 수'] : V(u)['일벌 수'], B = S.pets.filter(b => b.u === u); u.egg = (u.egg ?? .3) - dt; if (B.length < n && u.egg <= 0) { u.egg = u.kit.cd * (S.mobs.length ? 1 : .5); u.at = .36; S.pets.push({ u, X: u.X, Y: u.Y - 26, ph: random() * 6, cd: .4, k: B.length, t: 0 }); S.fx('hive', u.X, u.Y - 30, { l: 'main', z: u.Y / 1.5 - 1 }); S.snd('a_bia', .6); } },
@@ -55,7 +55,7 @@ export const ATK = {
     crack(S, u, e) { const v = V(u), p = (e.sip || 0) * v['조각 피해(%)'] / 100, L = S.mobs.filter(o => o !== e && S.hit(o) && S.reaches(u, o) && S.dist(o, e) < 120).sort((a, b) => S.dist(a, e) - S.dist(b, e)).slice(0, v['조각 수']); e.crys = e.sip = 0; const y = e.Y - e.top * .45; S.fx('gem', e.X, y); S.fx('wave', e.X, e.Y - 2, { p: 'ice' }); burst(S, 'jewel', e.X, e.Y - 14, 6, 110, .5); if (L.length) for (let i = 0; i < v['조각 수']; i++) S.shot({ f: 'jewelS', k: i % 3, X: e.X, Y: y, t: L[i % L.length], v: 380 + i * 20, spin: 16, trail: ['rose', 'jel', 'grass'][i % 3], dmg: p, hit: 'ice', big: i < L.length, l: [.5, .7, 1] }); S.snd('gemset', .5); if (on(u) && S.units.includes(u)) { S.gain(v['세트 코인']); S.num('+' + v['세트 코인'], 'coin', e.X, e.Y - 40); S.say(u); } },
   },
   songpan: {
-    go(S, u, t0, d) { const t = S.near(u, 0, 30).sort((a, b) => (b.term || 0) - (a.term || 0) || b.d - a.d)[0] || t0; S.fx('gavel', t.X, t.Y - 2); S.later(.14, () => { if (t.dead) return; const n = t.term || 0, k = 1 + n * V(u)['형량 피해(%)'] / 100; S.fx('wave', t.X, t.Y - 2, { p: 'wood' }); if (n > 2) S.fx('dustring', t.X, t.Y - 2); S.hurt(t, d * k, { hit: 'wood', ef: 0, big: n > 3 }); t.term = min(5, n + 1); S.snd('h_songpan', .7 + n * .08, 1.12 - n * .05); if (on(u) && t.term >= 5 && !t.dead && !(t.jcd > 0)) { t.term = 0; t.jail = V(u)['감옥(초)'] * W(t); t.jcd = t.jail + 6; t.jt = S.t; S.frail(t, V(u)['받는 피해(%)'], t.jail); t.stun = max(t.stun, t.jail); S.later(.13, () => { S.shake(.24); S.snd('heavy', .8, .8); S.fx(t.big ? 'slam' : 'dustring', t.X, t.Y - 2); S.chips('wood', t.X, t.Y - 6, t.Y + 4, -PI / 2, 8, 170); }); S.say(u); } }); },
+    go(S, u, t0, d) { const t = S.near(u, 0, 30).sort((a, b) => (b.term || 0) - (a.term || 0) || b.d - a.d)[0] || t0; S.fx('gavel', t.X, t.Y - 2); S.later(.14, () => { if (t.dead) return; const n = t.term || 0, k = 1 + n * V(u)['형량 피해(%)'] / 100; S.fx('wave', t.X, t.Y - 2, { p: 'wood' }); if (n > 2) S.fx('dustring', t.X, t.Y - 2); S.hurt(t, d * k, { hit: 'wood', ef: 0, big: n > 3 }); t.term = min(5, n + 1); S.snd('h_songpan', .7 + n * .08, 1.12 - n * .05); if (on(u) && t.term >= 5 && !t.dead && !(t.jcd > 0)) { t.term = 0; t.jail = V(u)['감옥(초)'] * W(t); t.jcd = t.jail + 6; t.jt = S.t; S.frail(t, V(u)['받는 피해(%)'], t.jail, 1); t.stun = max(t.stun, t.jail); S.later(.13, () => { S.shake(.24); S.snd('heavy', .8, .8); S.fx(t.big ? 'slam' : 'dustring', t.X, t.Y - 2); S.chips('wood', t.X, t.Y - 6, t.Y + 4, -PI / 2, 8, 170); }); S.say(u); } }); },
   },
   gangja: {
     go(S, u, t, d) {
@@ -90,13 +90,13 @@ export const ATK = {
     uniq(S, u, d) { if (!busy(S, u, 4)) return 0; const v = V(u), k = ++S.id, D = d * v['무는 피해(배)']; u.stand = STAND; S.fx('dustring', u.X, u.Y - 2); S.later(.4, () => { if (!S.units.includes(u)) return; S.shake(.25); S.fx('wave2', u.X, u.Y - 4, { p: 'violet' }); S.light(u.X, u.Y - 24, 120, '#c9a0ff', .3); S.chips('violet', u.X, u.Y - 30, u.Y, -PI / 2, 12, 210); let q = 0; S.cells(u, e => S.later(min(.4, q++ * .04), () => S.mad(e, u, k, v['광견병(초)'], D))); }); S.later(.6, () => S.fx('wave', u.X, u.Y - 4, { p: 'violet' })); return 1; },
   },
   luciel: {
-    tick(S, u) { S.cells(u, e => { e.slow = max(e.slow, V(u)['느려짐(%)'] / 100 * (e.big ? .6 : 1)); e.slowT = max(e.slowT, .12); }); },
+    tick(S, u) { S.cells(u, e => { e.slow = max(e.slow, V(u)['느려짐(%)'] / 100 * (e.big ? .6 : 1) * held(e)); e.slowT = max(e.slowT, .12); }); },
     fast: u => u.wake > 0 ? 1 + V(u)['각성 공격 속도(%)'] / 100 : 1,
     go(S, u, t, d) { const w = u.wake > 0, q = u.n % 2; S.fx('sweep', u.X + (q ? -14 : 14), u.Y - 16, { h: q }); if (w) { S.later(.09, () => S.fx('sweep', u.X + (q ? 14 : -14), u.Y - 16, { h: !q })); S.fx('wave2', u.X, u.Y - 5, { p: 'dark' }); } S.cells(u, e => S.hurt(e, d, { hit: 'dark', ef: 'voidhit', big: w })); },
     uniq(S, u) { if (!busy(S, u)) return 0; const s = V(u)['멈춤(초)']; for (const e of S.near(u, 0, 40)) { e.stop2 = s * W(e); e.stun = max(e.stun, e.stop2); } u.wake = V(u)['각성(초)']; u.wakeK = V(u)['각성 공격력(%)'] / 100; S.dusk = 1.2; S.fx('eye', u.X, u.Y - 86); S.fx('clock', u.X, u.Y - 20); S.fx('wave2', u.X, u.Y - 5, { p: 'dark' }); S.light(u.X, u.Y, 200, '#8a4bff', 1); S.shake(.25); return 1; },
   },
   harua: {
-    go(S, u, t, d) { const v = V(u); S.shot({ f: 'star', p: 'har', k: 2, X: u.X + u.face * 12, Y: u.Y - 24, t, v: 480, trail: 'har', dmg: d, hit: 'har', l: [1, .9, .6], snd: 'h_harua', on: e => { if (e.spot > 0 || random() * 100 >= v['운(%)']) return; e.spot = v['약점(초)']; S.fx('find', e.X, e.Y - e.top * .5); S.snd('found', .7); } }); },
+    go(S, u, t, d) { const v = V(u); S.shot({ f: 'star', p: 'har', k: 2, X: u.X + u.face * 12, Y: u.Y - 24, t, v: 480, trail: 'har', dmg: d, hit: 'har', l: [1, .9, .6], snd: 'h_harua', on: e => { if (e.spot > 0 || random() * 100 >= v['운(%)']) return; e.spot = v['약점(초)'] * held(e); S.fx('find', e.X, e.Y - e.top * .5); S.snd('found', .7); } }); },
     uniq(S, u) { const a = S.star(u); if (!a || !busy(S, a)) return 0; a.critT = V(u)['조수(초)']; S.fx('find', a.X, a.Y - 30); S.fx('rune', a.X, a.Y - 3, { p: 'har' }); S.fx('wave', a.X, a.Y - 3, { p: 'har' }); S.link(u.X, u.Y - 24, a.X, a.Y - 24, 'har'); return 1; },
   },
   haeparin: {

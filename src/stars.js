@@ -28,7 +28,7 @@ export const GOAL = {
   near: most(n => n ? `붉은 달에 붙어 선 봉멤 ${n}명 이하` : '붉은 달에 봉멤끼리 붙이지 않기', S => S.rec.near || 0),
   grown: most(n => `되살아난 적 ${n}마리 이하`, S => S.rec.grown || 0),
   ate: least(n => `염소로 붉은 싹 ${n}개 먹기`, S => S.rec.ate || 0),
-  fog: least(n => `안개 속의 적 ${n}마리 잡기`, S => S.rec.fog || 0),
+  fog: least(n => `붉은 달에 안개 속의 적 ${n}마리 잡기`, S => S.rec.fog || 0),
   lava: least(n => `용암으로 적 ${n}마리 잡기`, S => S.rec.lava || 0),
   shard: least(n => `달 조각 ${n}개 모으기`, S => S.rec.shard || 0),
   moon: most(n => n ? `붉은 달에 놓친 적 ${n}마리 이하` : '붉은 달에 적을 놓치지 않기', S => S.rec.moon || 0),

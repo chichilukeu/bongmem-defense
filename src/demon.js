@@ -7,7 +7,7 @@ export const K = {
   ring: 12, run: 3, dash: 1.9, dashb: 1.35, // 1막 종소리: 몇 초마다, 몇 초 동안, 적과 우두머리의 걸음(배)
   close: .7, // 2막 커닝 금지: 붙어 선 봉멤의 공격 속도
   sprout: 5, back: .25, most: 10, // 3막 붉은 싹: 되살아나는 시간과 체력, 한꺼번에 돋는 수
-  fog: [[.3, .38], [.62, .7]], near: 58, // 4막 도깨비 안개: 길의 어디(0 입구, 1 덩어리)에 끼는가, 안개에 선 봉멤이 때리는 거리
+  fog: [[.3, .38], [.62, .7]], near: 58, rest: [0, .05, .08], // 4막 도깨비 안개: 길의 어디(0 입구, 1 덩어리)에 끼는가, 안개에 선 봉멤이 때리는 거리, 안개 속에서 1초에 채우는 체력(보통 적, 정예, 우두머리)
   bomb: [3.35, 5], warn: 2, burnE: .1, burnB: .05, burnU: .2, stun: 2, // 5막 불비: 간격(10초에 두세 개), 미리 달아오르는 시간, 보통 적·정예와 우두머리·봉멤이 잃는 체력, 봉멤이 기절하는 시간
   wv: 1.2, wsk: 5.5, wp: 1.2, honey: .015, merge: .035, // 우두머리 각성: 걸음, 스킬 간격, 쓰러졌다 일어나는 시간, 꿀 하나와 봉신 하나가 채우는 체력
   sk: .25, smax: 2, drop: .1, // 달 조각: 느는 크기(첫째는 공격력, 둘째는 공격 속도), 한 명에게 붙는 수, 정예가 떨굴 확률
@@ -21,11 +21,13 @@ export const pace = (S, m) => m.nurse ? 0 : S.bell > 0 ? m.big === 2 ? K.dashb :
 export const close = (S, u) => S.units.some(a => a !== u && abs(a.c - u.c) + abs(a.r - u.r) === 1);
 /** 손 빠르기: 커닝 금지에 걸리면 느려지고, 달 조각 둘을 쥐면 빨라진다 */
 export const hand = (S, u) => (S.red && S.ch === 1 && close(S, u) ? K.close : 1) * swift(u);
-/** 4막: 안개가 낀 구간인가. d 걸어온 거리, g 입구 */
+/** 4막: 안개는 붉은 달과 상관없이 늘 낀다. 안개가 낀 구간인가. d 걸어온 거리, g 입구 */
 const inFog = (d, g) => { const q = (d - g) / (TOTAL - g); return K.fog.some(([a, b]) => q > a && q < b); };
-export const foggy = (S, m) => !!S.red && S.ch === 3 && !m.air && inFog(m.d, m.g);
+export const foggy = (S, m) => S.ch === 3 && !m.air && inFog(m.d, m.g);
 /** 안개 속의 적은 안개에 함께 선 봉멤이 막고 있거나 바로 앞에 있을 때만 맞는다. 고봉은 언제나 때린다(set 이 없다) */
 export const veiled = (S, u, m) => foggy(S, m) && m.blk !== u && !(u.pd && inFog(u.pd, LANES[u.ln].gate) && S.dist(u, m) < K.near);
+/** 안개 속의 정예와 우두머리는 체력을 채운다. 숫자는 1초에 한 번, 그동안 채운 만큼 뜬다 */
+const rest = (S, dt) => { for (const m of S.mobs) { if (!m.big || m.dead) continue; const on = foggy(S, m) && S.hit(m) && m.hp < m.mhp; m.mend = max(0, min(1, (m.mend || 0) + (on ? dt : -dt) * 4)); if (on) { const v = min(m.mhp - m.hp, m.mhp * K.rest[m.big] * dt); m.hp += v; m.mv = (m.mv || 0) + v; m.mt = (m.mt || 0) + dt; if (random() < dt * 5) S.bit('f.cross', m.X + (random() - .5) * 44, m.Y - m.top * (.2 + random() * .5), -PI / 2, 26, .8); } if (m.mv > 0 && (m.mt >= 1 || !on)) { if (m.mv >= 1) S.num(floor(m.mv), 'healn', m.X, m.Y - m.top * (m.big === 2 ? .66 : .36)); m.mv = m.mt = 0; } } };
 /** 적이 쓰러졌다: 별 조건을 세고, 3막에서는 싹이 돋고, 정예는 가끔 달 조각을 떨군다 */
 export const fell = (S, m) => {
   if (m.big === 1 && random() < K.drop) gain(S, m.X, m.Y, m.top);
@@ -46,6 +48,7 @@ export function tick(S, dt) {
   const was = S.red; S.red = S.wave > 0 && red(S, S.wave) && !(S.clear && S.wave < S.waves) ? 1 : 0; S.sprouts ||= []; S.falls ||= []; S.rec.near = S.rec.near || 0;
   if (was && !S.red) { S.bell = 0; gain(S, S.ox, S.oy + 6, 60); } if (S.red && !was) S.bellT = 4;
   if (S.ch === 0 && S.red) { S.bell = max(0, (S.bell || 0) - dt); if (S.mobs.length && (S.bellT -= dt) <= 0) { S.bellT = K.ring; S.bell = K.run; S.bellS = 0; for (const m of S.mobs) if (S.hit(m) && !m.blk && m.big < 2) S.fx('dust', m.X, m.Y, { p: 'earth' }); } if (S.bell > 0 && (S.bellS -= dt) <= 0) { S.bellS = 1.045; S.snd('bell', .55 + .35 * S.bell / K.run); } if (S.bell > 0 && random() < dt * 14) { const L = S.mobs.filter(m => S.hit(m) && !m.blk && !m.air && !(m.stun > 0)), m = L[floor(random() * L.length)]; if (m) S.fx('dust', m.X - m.face * 10, m.Y, { p: 'earth' }); } }
+  if (S.ch === 3) rest(S, dt);
   if (S.ch === 1 && S.red) { const n = S.units.filter(u => close(S, u)).length; if (n > S.rec.near) S.rec.near = n; }
   if (S.sprouts.length) { for (const p of S.sprouts) { p.t += dt; for (const g of S.goats) if (hypot(g.X - p.X, (g.Y - p.Y) * 1.18) < g.r + 12) p.eat = 1; if (p.eat) { S.fx('puff', p.X, p.Y - 10, { p: 'grass' }); S.chips('rose', p.X, p.Y - 8, p.Y + 2, -PI / 2, 6, 150); S.snd('munch', .6); up(S, 'ate'); continue; } if (p.t >= K.sprout) { p.eat = 2; up(S, 'grown'); const e = S.spawn({ id: p.id, big: 0, w: p.w, ln: p.ln }); e.free = 1; e.d = p.d; e.hp = e.mhp * K.back; e.seen = 1; S.place(e); S.fx('poof', p.X, p.Y - 14); S.fx('wave', p.X, p.Y - 2, { p: 'rose' }); S.snd('burst', .5); } } S.sprouts = S.sprouts.filter(p => !p.eat); }
   if (S.ch === 4 && S.red && S.mobs.length) { S.bt = (S.bt ?? 2) - dt; if (S.bt <= 0) { S.bt = K.bomb[0] + random() * (K.bomb[1] - K.bomb[0]); const L = S.units.filter(u => u.pd && u.block), M = S.mobs.filter(m => S.hit(m) && !m.air), t = random() < .5 && L.length ? L[floor(random() * L.length)] : M.length ? M[floor(random() * M.length)] : L[0]; if (t) { const d = t.pd || min(TOTAL - 30, t.d + 30), P = spots(t.ln || 0), i = P.findIndex(p => p.d >= d), L = i < 0 ? P.slice(-1) : P.slice(max(0, i - 1), i + 1), b = L[floor(random() * L.length)]; S.falls.push({ X: b.X, Y: b.Y, t: 0 }); S.snd('crackle', .5); } } }
