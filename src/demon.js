@@ -26,13 +26,16 @@ const inFog = (d, g) => { const q = (d - g) / (TOTAL - g); return K.fog.some(([a
 export const foggy = (S, m) => S.ch === 3 && !m.air && inFog(m.d, m.g);
 /** 안개 속의 적은 안개에 함께 선 봉멤이 막고 있거나 바로 앞에 있을 때만 맞는다. 고봉은 언제나 때린다(set 이 없다) */
 export const veiled = (S, u, m) => foggy(S, m) && m.blk !== u && !(u.pd && inFog(u.pd, LANES[u.ln].gate) && S.dist(u, m) < K.near);
+/** 별 조건에 쓴다: mist 안개에 한 번이라도 들어갔나, out 마지막 안개까지 지나왔나 */
+const walked = (S, m) => { if (m.out) return; const q = (m.d - m.g) / (TOTAL - m.g); if (q > K.fog[0][0]) m.mist = 1; if (q >= K.fog.at(-1)[1]) { m.out = 1; up(S, 'out'); } };
 /** 안개 속의 정예와 우두머리는 체력을 채운다. 숫자는 1초에 한 번, 그동안 채운 만큼 뜬다 */
-const rest = (S, dt) => { for (const m of S.mobs) { if (!m.big || m.dead) continue; const on = foggy(S, m) && S.hit(m) && m.hp < m.mhp; m.mend = max(0, min(1, (m.mend || 0) + (on ? dt : -dt) * 4)); if (on) { const v = min(m.mhp - m.hp, m.mhp * K.rest[m.big] * dt); m.hp += v; m.mv = (m.mv || 0) + v; m.mt = (m.mt || 0) + dt; if (random() < dt * 5) S.bit('f.cross', m.X + (random() - .5) * 44, m.Y - m.top * (.2 + random() * .5), -PI / 2, 26, .8); } if (m.mv > 0 && (m.mt >= 1 || !on)) { if (m.mv >= 1) S.num(floor(m.mv), 'healn', m.X, m.Y - m.top * (m.big === 2 ? .66 : .36)); m.mv = m.mt = 0; } } };
+const rest = (S, dt) => { for (const m of S.mobs) { if (m.dead) continue; walked(S, m); if (!m.big) continue; const on = foggy(S, m) && S.hit(m) && m.hp < m.mhp; m.mend = max(0, min(1, (m.mend || 0) + (on ? dt : -dt) * 4)); if (on) { const v = min(m.mhp - m.hp, m.mhp * K.rest[m.big] * dt); m.hp += v; m.mv = (m.mv || 0) + v; m.mt = (m.mt || 0) + dt; if (random() < dt * 5) S.bit('f.cross', m.X + (random() - .5) * 44, m.Y - m.top * (.2 + random() * .5), -PI / 2, 26, .8); } if (m.mv > 0 && (m.mt >= 1 || !on)) { if (m.mv >= 1) S.num(floor(m.mv), 'healn', m.X, m.Y - m.top * (m.big === 2 ? .66 : .36)); m.mv = m.mt = 0; } } };
 /** 적이 쓰러졌다: 별 조건을 세고, 3막에서는 싹이 돋고, 정예는 가끔 달 조각을 떨군다 */
 export const fell = (S, m) => {
   if (m.big === 1 && random() < K.drop) gain(S, m.X, m.Y, m.top);
   if (m.big === 2) { if (m.ghost) S.rec.shade = S.t - m.t0; else if (m.woke) S.rec.woke = S.t - m.woke; }
-  if (!S.red) return; if (S.ch === 0 && S.bell > 0) up(S, 'bell'); if (foggy(S, m)) up(S, 'fog'); if (S.burning) up(S, 'lava');
+  if (foggy(S, m)) up(S, 'fog'); if (S.ch === 3 && m.big === 1 && !m.mist) up(S, 'pre');
+  if (!S.red) return; if (S.ch === 0 && S.bell > 0) up(S, 'bell'); if (S.burning) up(S, 'lava');
   if (S.ch !== 2 || m.big || m.air || m.free || S.sprouts.length >= K.most) return; S.sprouts.push({ id: m.id, d: m.d, ln: m.ln, X: m.X, Y: m.Y, w: m.wv, t: 0 }); S.snd('sprout', .4, .9 + random() * .2);
 };
 /** 5막: 불비가 떨어질 수 있는 자리들 [{ d 걸어온 거리, X, Y }]. 길에서 이어진 두 칸의 사이, 곧 길 한가운데다. 2×2칸이 길 양옆의 땅에 반 칸씩 걸친다. 덩어리에 걸치는 자리는 뺀다 */

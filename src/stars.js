@@ -28,7 +28,9 @@ export const GOAL = {
   near: most(n => n ? `붉은 달에 붙어 선 봉멤 ${n}명 이하` : '붉은 달에 봉멤끼리 붙이지 않기', S => S.rec.near || 0),
   grown: most(n => `되살아난 적 ${n}마리 이하`, S => S.rec.grown || 0),
   ate: least(n => `염소로 붉은 싹 ${n}개 먹기`, S => S.rec.ate || 0),
-  fog: least(n => `붉은 달에 안개 속의 적 ${n}마리 잡기`, S => S.rec.fog || 0),
+  fog: least(n => `안개 속의 적 ${n}마리 잡기`, S => S.rec.fog || 0),
+  out: most(n => `안개를 모두 지나온 적 ${n}마리 이하`, S => S.rec.out || 0),
+  pre: least(n => `첫 안개 앞에서 정예 ${n}마리 잡기`, S => S.rec.pre || 0),
   lava: least(n => `용암으로 적 ${n}마리 잡기`, S => S.rec.lava || 0),
   shard: least(n => `달 조각 ${n}개 모으기`, S => S.rec.shard || 0),
   moon: most(n => n ? `붉은 달에 놓친 적 ${n}마리 이하` : '붉은 달에 적을 놓치지 않기', S => S.rec.moon || 0),
@@ -39,7 +41,7 @@ export const GOAL = {
 const N = 'hp:900 set:6|hp:900 set:10,big:0 mar:5|ko:3 one:15,air:2 boss:110|air:1 boss:110,hp:900 role:5|leak:2 skip:6,big:0 set:10|hp:950 set:12,hp:900 boss:105|air:2 l5:5,leak:3 wal:5|leak:2 wal:7,ko:3 l5:4|big:0 l5:7,air:2 boss:100|hp:950 boss:105,hp:950 skip:5|leak:2 skip:7,air:1 few:11|big:0 few:11,ko:2 boss:95|hp:900 last:0,leak:3 goat:100|air:1 set:14,hp:1000 one:12|big:1 l5:9,hp:1000 boss:90|hp:1000 boss:105';
 const LIST = N.split(',').map(s => s.split('|').map((m, h) => [['clear', WAVES[h]], ...m.split(' ').map(g => { const [k, n] = g.split(':'); return [k, +n]; })]));
 /** 마계의 둘째·셋째 */
-const HELL = 'bell:22 shard:3,moon:1 shade:45,bell:25 woke:25,near:5 moon:1,shard:3 near:4,near:2 woke:35,ate:20 moon:2,grown:35 shade:55,ate:30 woke:40,fog:5 moon:1,shard:4 fog:7,fog:8 woke:45,lava:4 moon:1,lava:5 shade:50,moon:0 woke:50'.split(',').map(m => [['clear', WAVES[1]], ...m.split(' ').map(g => { const [k, n] = g.split(':'); return [k, +n]; })]);
+const HELL = 'bell:22 shard:3,moon:1 shade:45,bell:25 woke:25,near:5 moon:1,shard:3 near:4,near:2 woke:35,ate:20 moon:2,grown:35 shade:55,ate:30 woke:40,fog:25 moon:1,shard:4 out:3,pre:8 woke:45,lava:4 moon:1,lava:5 shade:50,moon:0 woke:50'.split(',').map(m => [['clear', WAVES[1]], ...m.split(' ').map(g => { const [k, n] = g.split(':'); return [k, +n]; })]);
 /** 그 스테이지의 별 조건 셋: [[갈래, 숫자], …]. h 0 보통, 1 어려움, 2 마계 */
 export const goals = (i, h) => h > 1 ? HELL[i] : LIST[i][h ? 1 : 0];
 export const says = ([k, n]) => GOAL[k].t(n);
